@@ -30,7 +30,7 @@ Proyecto académico de Desarrollo Web. RetroFix permite gestionar reparaciones d
 - Bolsa, pedidos, inventario y compra de juegos usados a clientes.
 - Planes de suscripción Xbox y PlayStation con entrega de demostración.
 - Pagos simulados, comprobantes internos, reportes y registro de actividad.
-- Interfaz adaptable con fondo negro, superficies grises y acciones azules.
+- Interfaz adaptable estilo galería blanca: lienzo blanco, bandas gris claro, tarjetas de 28 px sin sombra y un solo azul para enlaces y acciones.
 
 ## Organización del repositorio
 

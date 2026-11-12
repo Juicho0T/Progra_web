@@ -83,6 +83,7 @@ Montos almacenados como centavos enteros. Transacciones para operaciones relacio
 - app/schema.sql y database.sql: esquema aditivo.
 - app/install.php: instalación, importación y catálogo inicial.
 - assets/css/retrofix.css y assets/js/retrofix.js: diseño adaptable e interacciones.
+- assets/css/galeria.css: tema visual "galería blanca" (colores, tipografía, radios y superficies) que se aplica sobre retrofix.css.
 - dev-router.php: servidor local con rutas internas protegidas.
 - Las rutas PHP de la primera versión redirigen a la nueva aplicación; su lógica anterior no se ejecuta.
 
