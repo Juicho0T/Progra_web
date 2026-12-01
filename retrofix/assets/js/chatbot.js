@@ -37,6 +37,7 @@
 
   function burbujaBot(r) {
     const b = el('div', 'chat-msg is-bot');
+    if (r.motor === 'ia') b.append(el('small', 'chat-motor-label', 'IA local'));
     (r.texto || []).forEach(p => b.append(el('p', '', p)));
     if (r.lista && r.lista.length) { const ul = el('ul'); r.lista.forEach(i => ul.append(el('li', '', i))); b.append(ul); }
     if (r.grafica && r.grafica.datos && r.grafica.datos.length) b.append(grafica(r.grafica));
@@ -55,6 +56,9 @@
     const form = root.querySelector('.chat-form');
     const input = form.querySelector('input');
     let cargado = false, ocupado = false;
+    const subtitle = root.querySelector('.chat-head small');
+    const originalSubtitle = subtitle.textContent;
+    const motor = value => { subtitle.textContent = value === 'ia' ? 'IA local activa' : originalSubtitle; };
 
     const scroll = () => { log.scrollTop = log.scrollHeight; };
     const sugerencias = list => { chips.replaceChildren(); (list || []).slice(0, 4).forEach(s => { const c = el('button', 'chat-chip', s); c.type = 'button'; c.addEventListener('click', () => enviar(s)); chips.append(c); }); };
@@ -73,6 +77,7 @@
     async function cargar(op = 'historial') {
       try {
         const j = await api({ op });
+        motor(j.motor);
         log.replaceChildren(); j.historial.forEach(([rol, d]) => pintar(rol, d)); cargado = true; scroll();
       } catch (e) { log.replaceChildren(el('div', 'chat-msg is-error', e.message)); }
     }
@@ -84,13 +89,14 @@
       pintar('u', texto); input.value = ''; chips.replaceChildren();
       const typing = el('div', 'chat-msg is-bot is-typing'); typing.append(el('i'), el('i'), el('i')); typing.setAttribute('aria-label', 'Escribiendo');
       log.append(typing); scroll();
+      const pensando = setTimeout(() => { typing.replaceChildren(el('span', '', 'Pensando…')); }, 3000);
       try {
         const [j] = await Promise.all([api({ op: 'mensaje', mensaje: texto }), new Promise(r => setTimeout(r, 350))]);
-        typing.remove(); pintar('b', j.respuesta);
+        clearTimeout(pensando); motor(j.motor); typing.remove(); pintar('b', j.respuesta);
         // Respuestas largas: mostrar su inicio en lugar de saltar al final.
         const ultima = log.lastElementChild;
         if (ultima && ultima.offsetHeight > log.clientHeight * 0.7) { log.scrollTop = ultima.offsetTop - 12; ocupado = false; form.classList.remove('is-busy'); input.focus({ preventScroll: true }); return; }
-      } catch (e) { typing.remove(); log.append(el('div', 'chat-msg is-error', e.message)); }
+      } catch (e) { clearTimeout(pensando); typing.remove(); log.append(el('div', 'chat-msg is-error', e.message)); }
       ocupado = false; form.classList.remove('is-busy'); scroll(); input.focus({ preventScroll: true });
     }
 
