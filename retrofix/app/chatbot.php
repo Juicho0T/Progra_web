@@ -97,16 +97,16 @@ function chat_bienvenida(string $bot, ?array $u): array {
     if ($bot === 'equipo') {
         $nombre = $u ? explode(' ', $u['nombre'])[0] : '';
         if ($u && $u['rol'] === 'especialista') {
-            return chat_resp("Hola, $nombre. Soy el asistente del equipo.", 'Puedo decirte qué trabajos tienes asignados, cuáles están en cada etapa y tus próximas citas.')
+            return chat_resp("Hola, $nombre.", 'Te ayudo con tus trabajos asignados y tus próximas citas.')
                 + ['sugerencias' => ['Mis trabajos pendientes', 'Próximas citas', 'Resumen del taller']];
         }
-        return chat_resp("Hola, $nombre. Soy el asistente de estadísticas.", 'Pregúntame por ventas, ingresos, productos más vendidos, inventario o el estado del taller. Entiendo periodos como “hoy”, “esta semana”, “este mes”, “mes pasado” o “últimos 15 días”.')
-            + ['sugerencias' => ['Resumen de ventas', 'Productos más vendidos', 'Ventas por día', 'Comparar con el mes pasado', 'Inventario bajo']];
+        return chat_resp("Hola, $nombre.", 'Pregúntame por ventas, productos más vendidos, inventario o el estado del taller. Puedes indicar un periodo: hoy, esta semana, este mes o el mes pasado.')
+            + ['sugerencias' => ['Ventas de este mes', 'Productos más vendidos', 'Inventario bajo']];
     }
-    return chat_resp('Hola, soy Rifi, el asistente de RetroFix.', 'Te describo cualquier videojuego del catálogo, te ayudo a elegir, te cuento de los planes Xbox y PlayStation y te oriento si tu consola tiene una falla.')
+    return chat_resp('Hola. ¿En qué te puedo ayudar?', 'Puedo describirte cualquier juego del catálogo, recomendarte uno, mostrarte los planes de Xbox y PlayStation u orientarte si tu consola tiene una falla.')
         + ['sugerencias' => $u && $u['rol'] === 'cliente'
-            ? ['¿Cómo va mi reparación?', 'Recomiéndame un juego', 'Juegos de PlayStation', 'Mi consola se calienta']
-            : ['¿Qué juegos tienen?', 'Recomiéndame un juego', 'Planes de Xbox', 'Mi consola no enciende']];
+            ? ['¿Cómo va mi reparación?', 'Recomiéndame un juego', 'Planes disponibles']
+            : ['¿Qué juegos tienen?', 'Recomiéndame un juego', 'Mi consola no enciende']];
 }
 
 function chat_cliente(string $mensaje, ?array $u): array {

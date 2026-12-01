@@ -86,7 +86,7 @@ Disponible para visitantes y clientes.
 
 ### 2. Asistente del equipo (estadísticas de ventas)
 
-Disponible para administración y especialistas. El administrador obtiene estadísticas; el especialista, su cola de trabajo (las ventas le están restringidas). El equipo también puede probar a Rifi desde la pestaña **Atención a clientes**.
+Disponible para administración y especialistas. El administrador obtiene estadísticas; el especialista, su cola de trabajo (las ventas le están restringidas). El equipo también puede probar a Rifi desde la pestaña **Vista de clientes**.
 
 | Pregunta de ejemplo | Respuesta |
 | --- | --- |

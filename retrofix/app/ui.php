@@ -22,15 +22,21 @@ function arte_juego(array $g): string {return '<div class="game-art art-'.e($g['
 function mando(string $class=''): string {return '<div class="controller-scene '.e($class).'" aria-hidden="true"><div class="controller"><div class="controller-top"></div><div class="dpad"></div><div class="stick stick-left"></div><div class="stick stick-right"></div><div class="face-buttons"><i></i><i></i><i></i><i></i></div><div class="controller-light"></div></div><div class="controller-shadow"></div></div>';}
 function lista_operaciones(string $tipo,array $rows): void {if(!$rows){vacio('Aquí empieza tu siguiente paso.','Cuando registres una operación, podrás seguirla desde este espacio.');return;}echo '<div class="record-list">';foreach($rows as $r){$title=$r['titulo']??$r['nombre']??$r['servicio']??'Operación';echo '<a class="record" href="'.e(ruta('detalle',['tipo'=>$tipo,'id'=>$r['id']])).'"><div><small>'.e(folio($tipo,(int)$r['id'])).' · '.e(date('d/m/Y',strtotime($r['creado']))).'</small><h3>'.e($title).'</h3></div><div>'.badge($r['estado']).'<span class="chevron">›</span></div></a>';}echo '</div>';}
 function listar_usuario(string $tipo): array {$u=usuario();$tabla=['reparacion'=>'rf_repairs','pedido'=>'rf_orders','suscripcion'=>'rf_subscriptions','oferta'=>'rf_offers'][$tipo];$where='1=1';$params=[];if($u['rol']==='cliente'){$where='cliente_id=?';$params=[$u['id']];}elseif($u['rol']==='especialista'){$where='tecnico_id=?';$params=[$u['id']];}return filas("SELECT * FROM $tabla WHERE $where ORDER BY id DESC",$params);}
+/** Iconos de línea para el chat (SVG en el propio marcado; compatible con la CSP). */
+function chat_icono(string $n): string {
+ $d=['enviar'=>'<path d="M12 19V5M5 12l7-7 7 7"/>','reiniciar'=>'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>','cerrar'=>'<path d="M18 6 6 18M6 6l12 12"/>','chat'=>'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'][$n]??'';
+ return '<svg class="chat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'.$d.'</svg>';
+}
 /** Componente de conversación. Lo inicializa assets/js/chatbot.js; no usa estilos ni scripts en línea. */
 function chat_componente(string $bot,string $id): string {
- $info=$bot==='equipo'?['Asistente del equipo','Ventas, inventario y taller','≡']:['Rifi · Asistente RetroFix','Juegos, planes y reparaciones','r'];
- $placeholder=$bot==='equipo'?'Ej. ¿Cuánto vendimos este mes?':'Ej. Háblame de Halo Infinite';
+ [$nombre,$sub]=$bot==='equipo'?['Asistente del equipo','Ventas, inventario y taller']:['Asistente RetroFix','Juegos, planes y reparaciones'];
+ $placeholder=$bot==='equipo'?'Pregunta por ventas, inventario o el taller':'Escribe tu pregunta';
  return '<div class="chat" id="'.e($id).'" data-chat data-bot="'.e($bot).'" data-csrf="'.e(csrf()).'" data-endpoint="'.e(ruta('chat_api')).'">'
- .'<div class="chat-head"><span class="chat-avatar chat-avatar-'.e($bot).'" aria-hidden="true">'.e($info[2]).'</span><div><strong>'.e($info[0]).'</strong><small data-chat-subtitle><i class="chat-dot" aria-hidden="true"></i>'.e($info[1]).'</small></div>'
- .'<button type="button" class="chat-icon" data-chat-reset title="Nueva conversación" aria-label="Nueva conversación">↺</button><button type="button" class="chat-icon chat-close" data-chat-close title="Cerrar" aria-label="Cerrar asistente">✕</button></div>'
+ .'<header class="chat-head"><div class="chat-title"><strong>'.e($nombre).'</strong><small data-chat-subtitle>'.e($sub).'</small></div>'
+ .'<button type="button" class="chat-icon" data-chat-reset title="Nueva conversación" aria-label="Nueva conversación">'.chat_icono('reiniciar').'</button>'
+ .'<button type="button" class="chat-icon" data-chat-close title="Cerrar" aria-label="Cerrar asistente">'.chat_icono('cerrar').'</button></header>'
  .'<div class="chat-log" role="log" aria-live="polite" aria-label="Conversación"></div>'
  .'<div class="chat-chips" aria-label="Sugerencias"></div>'
- .'<form class="chat-form" autocomplete="off"><label class="sr-only" for="'.e($id).'-msg">Escribe tu pregunta</label><input id="'.e($id).'-msg" name="mensaje" maxlength="400" placeholder="'.e($placeholder).'" required><button type="submit" aria-label="Enviar">↑</button></form>'
- .'<p class="chat-note">Asistente local con datos de la tienda. No compartas contraseñas.</p></div>';
+ .'<form class="chat-form" autocomplete="off"><label class="sr-only" for="'.e($id).'-msg">Escribe tu pregunta</label><input id="'.e($id).'-msg" name="mensaje" maxlength="400" placeholder="'.e($placeholder).'" required><button type="submit" aria-label="Enviar" disabled>'.chat_icono('enviar').'</button></form>'
+ .'</div>';
 }

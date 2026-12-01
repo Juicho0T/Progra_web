@@ -1,25 +1,25 @@
 // Asistentes de RetroFix: dibuja la conversación sin interpretar HTML (todo con textContent).
 (() => {
-  const mxn = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
+  const mxn = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
 
   function grafica(g) {
-    const box = el('figure', 'chat-chart' + (g.tipo === 'columnas' ? ' is-columns' : ''));
+    const columnas = g.tipo === 'columnas';
+    const box = el('figure', 'chat-chart' + (columnas ? ' is-columns' : ''));
     if (g.titulo) box.append(el('figcaption', '', g.titulo));
     const max = Math.max(1, ...g.datos.map(d => Number(d[1]) || 0));
     const fmt = v => g.moneda ? mxn.format(v / 100) : String(v);
     const list = el('div', 'chat-bars');
-    const paso = g.tipo === 'columnas' ? Math.ceil(g.datos.length / 7) : 1;
+    const paso = columnas ? Math.ceil(g.datos.length / 6) : 1;
     g.datos.forEach(([label, value], i) => {
       const row = el('div', 'chat-bar');
       row.title = label + ': ' + fmt(value);
+      const pct = Math.max(value > 0 ? 2 : 0, Math.round((Number(value) || 0) * 100 / max));
       const fill = el('span', 'chat-bar-fill');
-      const pct = Math.max(value > 0 ? 3 : 0, Math.round((Number(value) || 0) * 100 / max));
-      if (g.tipo === 'columnas') fill.style.height = pct + '%'; else fill.style.width = pct + '%';
+      if (columnas) fill.style.height = pct + '%'; else fill.style.width = pct + '%';
       const track = el('span', 'chat-bar-track'); track.append(fill);
-      const visible = i % paso === 0 || i === g.datos.length - 1 && paso === 1;
-      row.append(el('span', 'chat-bar-label', visible ? label : ''), track);
-      if (g.tipo !== 'columnas') row.append(el('span', 'chat-bar-value', fmt(value)));
+      row.append(el('span', 'chat-bar-label', columnas && i % paso ? '' : label), track);
+      if (!columnas) row.append(el('span', 'chat-bar-value', fmt(value)));
       list.append(row);
     });
     box.append(list);
@@ -35,16 +35,15 @@
     table.append(tbody); wrap.append(table); return wrap;
   }
 
-  function burbujaBot(r) {
+  function mensajeBot(r) {
     const b = el('div', 'chat-msg is-bot');
-    if (r.motor === 'ia') b.append(el('small', 'chat-motor-label', 'IA local'));
     (r.texto || []).forEach(p => b.append(el('p', '', p)));
     if (r.lista && r.lista.length) { const ul = el('ul'); r.lista.forEach(i => ul.append(el('li', '', i))); b.append(ul); }
     if (r.grafica && r.grafica.datos && r.grafica.datos.length) b.append(grafica(r.grafica));
     if (r.tabla && r.tabla.filas && r.tabla.filas.length) b.append(tabla(r.tabla));
     if (r.enlaces && r.enlaces.length) {
       const links = el('div', 'chat-links');
-      r.enlaces.forEach(([t, u]) => { if (!/^index\.php\?/.test(u)) return; const a = el('a', '', t + ' ›'); a.href = u; links.append(a); });
+      r.enlaces.forEach(([t, u]) => { if (!/^index\.php\?/.test(u)) return; const a = el('a', '', t); a.href = u; links.append(a); });
       b.append(links);
     }
     return b;
@@ -55,14 +54,22 @@
     const chips = root.querySelector('.chat-chips');
     const form = root.querySelector('.chat-form');
     const input = form.querySelector('input');
-    let cargado = false, ocupado = false;
+    const enviarBtn = form.querySelector('button');
     const subtitle = root.querySelector('[data-chat-subtitle]');
-    const originalSubtitle = subtitle.textContent;
-    const motor = value => { subtitle.textContent = value === 'ia' ? 'IA local activa' : originalSubtitle; };
+    const subtituloBase = subtitle.textContent;
+    let cargado = false, ocupado = false;
 
-    const scroll = () => { log.scrollTop = log.scrollHeight; };
-    const sugerencias = list => { chips.replaceChildren(); (list || []).slice(0, 4).forEach(s => { const c = el('button', 'chat-chip', s); c.type = 'button'; c.addEventListener('click', () => enviar(s)); chips.append(c); }); };
-    const pintar = (rol, data) => { log.append(rol === 'u' ? el('div', 'chat-msg is-user', data) : burbujaBot(data)); if (rol === 'b') sugerencias(data.sugerencias); };
+    const motor = m => { subtitle.textContent = m === 'ia' ? subtituloBase + ' · IA local' : subtituloBase; };
+    const alFinal = () => { log.scrollTop = log.scrollHeight; };
+    const estadoBoton = () => { enviarBtn.disabled = ocupado || !input.value.trim(); };
+    const sugerencias = list => {
+      chips.replaceChildren();
+      (list || []).slice(0, 3).forEach(s => { const c = el('button', 'chat-chip', s); c.type = 'button'; c.addEventListener('click', () => enviar(s)); chips.append(c); });
+    };
+    const pintar = (rol, data) => {
+      log.append(rol === 'u' ? el('div', 'chat-msg is-user', data) : mensajeBot(data));
+      if (rol === 'b') sugerencias(data.sugerencias);
+    };
 
     async function api(campos) {
       const body = new FormData();
@@ -78,60 +85,71 @@
       try {
         const j = await api({ op });
         motor(j.motor);
-        log.replaceChildren(); j.historial.forEach(([rol, d]) => pintar(rol, d)); cargado = true; scroll();
+        log.replaceChildren(); j.historial.forEach(([rol, d]) => pintar(rol, d)); cargado = true; alFinal();
       } catch (e) { log.replaceChildren(el('div', 'chat-msg is-error', e.message)); }
     }
 
     async function enviar(texto) {
       texto = texto.trim();
       if (!texto || ocupado) return;
-      ocupado = true; form.classList.add('is-busy');
+      ocupado = true; estadoBoton();
       pintar('u', texto); input.value = ''; chips.replaceChildren();
-      const typing = el('div', 'chat-msg is-bot is-typing'); typing.append(el('i'), el('i'), el('i')); typing.setAttribute('aria-label', 'Escribiendo');
-      log.append(typing); scroll();
-      const pensando = setTimeout(() => { typing.replaceChildren(el('span', '', 'Pensando…')); }, 3000);
+      const escribiendo = el('div', 'chat-typing'); escribiendo.append(el('i'), el('i'), el('i')); escribiendo.setAttribute('aria-label', 'Escribiendo');
+      log.append(escribiendo); alFinal();
+      const pensando = setTimeout(() => escribiendo.append(el('span', '', 'Pensando…')), 3000);
+      let respuesta = null;
       try {
-        const [j] = await Promise.all([api({ op: 'mensaje', mensaje: texto }), new Promise(r => setTimeout(r, 350))]);
-        clearTimeout(pensando); motor(j.motor); typing.remove(); pintar('b', j.respuesta);
-        // Respuestas largas: mostrar su inicio en lugar de saltar al final.
-        const ultima = log.lastElementChild;
-        if (ultima && ultima.offsetHeight > log.clientHeight * 0.7) { log.scrollTop = ultima.offsetTop - 12; ocupado = false; form.classList.remove('is-busy'); input.focus({ preventScroll: true }); return; }
-      } catch (e) { clearTimeout(pensando); typing.remove(); log.append(el('div', 'chat-msg is-error', e.message)); }
-      ocupado = false; form.classList.remove('is-busy'); scroll(); input.focus({ preventScroll: true });
+        const [j] = await Promise.all([api({ op: 'mensaje', mensaje: texto }), new Promise(r => setTimeout(r, 250))]);
+        motor(j.motor);
+        respuesta = mensajeBot(j.respuesta);
+        escribiendo.replaceWith(respuesta);
+        sugerencias(j.respuesta.sugerencias);
+      } catch (e) { escribiendo.replaceWith(el('div', 'chat-msg is-error', e.message)); }
+      clearTimeout(pensando);
+      // Respuestas largas: se muestra su inicio en lugar de saltar al final.
+      if (respuesta && respuesta.offsetHeight > log.clientHeight * 0.7) log.scrollTop = respuesta.offsetTop - 16; else alFinal();
+      ocupado = false; estadoBoton(); input.focus({ preventScroll: true });
     }
 
+    input.addEventListener('input', estadoBoton);
     form.addEventListener('submit', e => { e.preventDefault(); enviar(input.value); });
     root.querySelector('[data-chat-reset]')?.addEventListener('click', () => cargar('reiniciar'));
     root.chat = { abrir: () => { if (!cargado) cargar(); setTimeout(() => input.focus({ preventScroll: true }), 60); }, enviar };
-    return root;
   }
 
-  const chats = [...document.querySelectorAll('[data-chat]')].map(iniciar);
+  document.querySelectorAll('[data-chat]').forEach(iniciar);
 
-  // Widget flotante.
+  // Botón flotante.
   const widget = document.querySelector('[data-chat-widget]');
   if (widget) {
     const fab = widget.querySelector('.chat-fab'); const pop = widget.querySelector('.chat-popover'); const chat = pop.querySelector('[data-chat]');
-    const set = open => { pop.hidden = !open; fab.setAttribute('aria-expanded', String(open)); widget.classList.toggle('is-open', open); if (open) chat.chat.abrir(); else fab.focus(); };
-    fab.addEventListener('click', () => set(pop.hidden));
-    chat.querySelector('[data-chat-close]').addEventListener('click', () => set(false));
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) set(false); });
+    const abrir = open => {
+      pop.hidden = !open; widget.classList.toggle('is-open', open); document.documentElement.classList.toggle('chat-abierto', open);
+      fab.setAttribute('aria-expanded', String(open)); fab.setAttribute('aria-label', open ? 'Cerrar asistente' : 'Abrir asistente');
+      if (open) chat.chat.abrir(); else fab.focus();
+    };
+    fab.addEventListener('click', () => abrir(pop.hidden));
+    chat.querySelector('[data-chat-close]').addEventListener('click', () => abrir(false));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) abrir(false); });
   }
 
-  // Página de asistentes: pestañas y ejemplos clicables.
-  const tabs = [...document.querySelectorAll('.assistant-tabs [data-tab]')];
+  // Página del asistente: selector entre el asistente del equipo y el de clientes.
   const stage = document.querySelector('.assistant-stage');
-  const activo = () => stage && [...stage.querySelectorAll('[data-chat]')].find(c => !c.hidden);
   if (stage) {
     stage.querySelectorAll('[data-chat-close]').forEach(b => b.remove());
-    const mostrar = id => { stage.querySelectorAll('[data-chat]').forEach(c => { c.hidden = c.id !== id; }); tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === id))); activo()?.chat.abrir(); };
+    const tabs = [...document.querySelectorAll('.assistant-switch [data-tab]')];
+    const mostrar = id => {
+      stage.querySelectorAll('[data-chat]').forEach(c => { c.hidden = c.id !== id; });
+      tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === id)));
+      document.getElementById(id).chat.abrir();
+    };
     tabs.forEach(t => t.addEventListener('click', () => mostrar(t.dataset.tab)));
     mostrar(tabs[0] ? tabs[0].dataset.tab : stage.querySelector('[data-chat]').id);
-    document.querySelectorAll('.assistant-examples li').forEach(li => {
-      li.tabIndex = 0; li.setAttribute('role', 'button');
-      const go = () => { const destino = li.closest('section').querySelector('.eyebrow').textContent.includes('CLIENTES') ? 'chat-cliente' : (tabs[0]?.dataset.tab || 'chat-cliente'); if (tabs.length) mostrar(destino); activo()?.chat.enviar(li.textContent); };
-      li.addEventListener('click', go); li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
-    });
+    // Si el menú superior empuja el chat fuera de la pantalla, se alinea la sección bajo la cabecera fija.
+    const pagina = document.querySelector('.assistant-page');
+    if (stage.getBoundingClientRect().bottom > window.innerHeight) {
+      const cabecera = document.querySelector('.global-header')?.offsetHeight || 0;
+      window.scrollTo({ top: window.scrollY + pagina.getBoundingClientRect().top - cabecera - 16, behavior: 'instant' });
+    }
   }
-  void chats;
 })();
