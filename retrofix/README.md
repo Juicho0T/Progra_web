@@ -106,6 +106,41 @@ Periodos reconocidos: hoy, ayer, esta semana, este mes, mes pasado, este año, t
 
 **Detalles técnicos.** Lógica en `app/chatbot.php`; interfaz en `assets/js/chatbot.js` y `assets/css/chatbot.css`. Endpoint JSON `index.php?p=chat_api` (POST con CSRF, límite de 40 mensajes por minuto, permisos por rol). El navegador dibuja tablas y gráficas con `textContent`, sin insertar HTML, compatible con la política CSP del sitio. Las preguntas se registran en `rf_chat_log` para la estadística de uso; si la tabla no existe en una instalación anterior se crea automáticamente.
 
+## IA local con Ollama
+
+La IA está desactivada por defecto. Ambos asistentes conservan el motor de reglas y los datos de MySQL. Ollama sólo redacta el campo de texto, manteniendo tablas, gráficas, listas y enlaces originales. El navegador se comunica con PHP y PHP consulta exclusivamente direcciones de loopback. No se utiliza una API en la nube.
+
+### Windows
+
+1. Descarga Ollama desde https://ollama.com/download e instálalo.
+2. Ejecuta `ollama pull qwen2.5:3b` y prueba `ollama run qwen2.5:3b`. Con 16 GB de RAM puedes evaluar `qwen2.5:7b`, comprobando antes la memoria disponible.
+3. Verifica cURL con `C:\xampp\php\php.exe -m | findstr curl`.
+4. Copia `config/local.example.php` como `config/local.php`, conservando tu configuración privada de MySQL. En el bloque `ia` establece `activo => true` y el modelo descargado.
+
+```php
+'ia' => [
+    'activo' => true,
+    'url' => 'http://127.0.0.1:11434',
+    'modelo' => 'qwen2.5:3b',
+    'timeout' => 25,
+    'temperatura' => 0.3,
+],
+```
+
+Las variables RETROFIX_IA_ACTIVO, RETROFIX_IA_URL, RETROFIX_IA_MODELO y RETROFIX_IA_TIMEOUT sobrescriben ese bloque. Sólo se aceptan hosts literales 127.0.0.1, localhost o [::1] con HTTP y sin credenciales, consultas ni rutas. Las redirecciones y proxies están deshabilitados.
+
+Si falta cURL, el modelo no está descargado, Ollama está apagado o la respuesta falla, se usan las reglas. La disponibilidad se guarda 60 segundos por sesión. Para volver a intentarlo inmediatamente tras encender el modelo, abre una sesión nueva o espera ese período. La etiqueta IA local se muestra sólo en respuestas redactadas por el modelo. Los seguimientos también funcionan sin IA y Nueva conversación elimina su contexto.
+
+La velocidad depende del modelo, CPU/GPU y RAM. El timeout produce respaldo de reglas. Liberar la sesión evita bloquearla durante la generación, pero el servidor integrado `php -S` en Windows atiende una petición a la vez y no permite navegar simultáneamente durante ese intervalo. Usa Apache de XAMPP, configurado para servir esta carpeta, si necesitas concurrencia. Esta limitación del servidor no puede eliminarse con session_write_close().
+
+En InfinityFree deja la IA desactivada. Ollama debe estar en la misma computadora que PHP. El modelo recibe únicamente hechos del motor autorizado y texto conversacional de esa sesión. Las cifras inventadas en pesos se rechazan. Un modelo local aún puede redactar otras afirmaciones incorrectas, por lo que tablas y expedientes siguen siendo la referencia.
+
+### Pruebas reproducibles
+
+Con MariaDB local disponible en el puerto 3308 y Python 3, ejecuta desde la raíz `python retrofix/tests/probar_ollama.py`. El script usa sólo la biblioteca estándar, crea una base nueva `retrofix_ollama_qa_<fecha>` y arranca servidores temporales en 8082, 8083 y 11500. Conserva la base QA para inspección. No apuntes esos puertos a otro servicio durante la prueba.
+
+El mock también puede iniciarse con `php -S 127.0.0.1:11500 retrofix/tests/ollama_mock.php`. Las variables MOCK_DELAY (segundos), MOCK_ERROR y MOCK_HALLUCINATION permiten simular lentitud, error 500 y un importe inventado. También acepta ?lento=1 o ?error=1 para pruebas manuales del endpoint. No subir el mock a un servidor público.
+
 ## Seguridad y datos
 
 Contraseñas con password_hash/password_verify, sesiones regeneradas al autenticar, cookies HttpOnly/SameSite, CSRF en formularios, consultas preparadas, validación de propiedad y rol, escape de HTML y cabeceras de seguridad. Imágenes JPG/PNG/WebP de hasta 3 MB, nombres aleatorios y acceso mediante un expediente autorizado. Una imagen por solicitud u oferta.
