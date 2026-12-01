@@ -56,7 +56,7 @@
     const form = root.querySelector('.chat-form');
     const input = form.querySelector('input');
     let cargado = false, ocupado = false;
-    const subtitle = root.querySelector('.chat-head small');
+    const subtitle = root.querySelector('[data-chat-subtitle]');
     const originalSubtitle = subtitle.textContent;
     const motor = value => { subtitle.textContent = value === 'ia' ? 'IA local activa' : originalSubtitle; };
 

@@ -119,7 +119,8 @@ function ia_redactar(array $respuesta, string $pregunta, array $historial, strin
             return $respuesta;
         }
     }
-    $output = preg_replace('/[*#`]/u', '', strip_tags($output));
+    $output = preg_replace('/\[([^\]]+)\]\([^)]*\)/u', '$1', strip_tags($output));
+    $output = preg_replace('/[*#`_~]/u', '', $output);
     $output = trim(mb_substr($output, 0, 1200));
     if ($output === '') return $respuesta;
     $respuesta['texto'] = preg_split('/\n\s*\n/u', $output);
