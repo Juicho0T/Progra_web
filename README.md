@@ -30,6 +30,8 @@ Proyecto académico de Desarrollo Web. RetroFix permite gestionar reparaciones d
 - Bolsa, pedidos, inventario y compra de juegos usados a clientes.
 - Planes de suscripción Xbox y PlayStation con entrega de demostración.
 - Pagos simulados, comprobantes internos, reportes y registro de actividad.
+- **Asistente para clientes (Rifi):** describe videojuegos, recomienda, muestra planes, orienta sobre fallas y consulta el estado de reparaciones y pedidos.
+- **Asistente para empleados:** estadísticas de ventas (ingresos, más vendidos, ventas por día, comparación mensual, inventario bajo) y cola de trabajo de especialistas.
 - Interfaz adaptable con fondo negro, superficies grises y acciones azules.
 
 ## Organización del repositorio
@@ -59,9 +61,9 @@ PHP 8, PDO, MySQL/MariaDB, HTML, CSS y JavaScript. No requiere frameworks.
 
 | Rol | Función |
 | --- | --- |
-| Cliente | Solicitar reparaciones, revisar cotizaciones, consultar avances, comprar juegos y ofrecer usados. |
+| Cliente | Solicitar reparaciones, revisar cotizaciones, consultar avances, comprar juegos, ofrecer usados y preguntar a Rifi. |
 | Especialista | Consultar reparaciones asignadas y registrar diagnóstico, trabajo, piezas y avances. |
-| Administrador | Gestionar solicitudes, presupuestos, agenda, asignaciones, ventas, inventario, planes, pagos y usuarios. |
+| Administrador | Gestionar solicitudes, presupuestos, agenda, asignaciones, ventas, inventario, planes, pagos y usuarios; consultar estadísticas con el asistente. |
 
 Las funciones de vendedor del negocio corresponden al administrador.
 

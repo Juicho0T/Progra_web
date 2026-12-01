@@ -64,6 +64,16 @@ Estas opciones no activan servicios reales ni requieren contraseñas de las plat
 | Usuarios | Administrar roles y disponibilidad de cuentas. |
 | Reportes y actividad | Consultar indicadores y registro de acciones. |
 
+## Asistentes
+
+Abre el botón flotante (esquina inferior derecha) o **Asistente** en el menú.
+
+- **Clientes y visitantes — Rifi:** escribe el nombre de un juego para ver su ficha, pide recomendaciones o filtra (“juegos de Switch de menos de $900”), consulta planes y describe una falla para recibir orientación. Con sesión de cliente: “¿cómo va mi reparación?” o un folio como “RF-00001”.
+- **Administración — estadísticas:** “¿cuánto vendimos este mes?”, “top 5 más vendidos”, “ventas por día”, “compara con el mes pasado”, “inventario bajo”, “¿qué preguntan los clientes?”.
+- **Especialistas:** “mis trabajos pendientes” y “próximas citas”.
+
+Los botones de sugerencia debajo de cada respuesta sirven como atajos. El icono ↺ inicia una conversación nueva.
+
 ## Cuenta y cierre de sesión
 
 En **Mi cuenta**, el usuario consulta sus datos y puede cambiar su contraseña mediante la validación de la actual. Para probar otro rol, primero usa **Cerrar sesión**.

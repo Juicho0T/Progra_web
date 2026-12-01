@@ -103,3 +103,9 @@ CREATE TABLE IF NOT EXISTS rf_stock (
  cantidad INT NOT NULL, motivo VARCHAR(120) NOT NULL, creado DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY(producto_id) REFERENCES rf_products(id), FOREIGN KEY(autor_id) REFERENCES rf_users(id)
 ) ENGINE=InnoDB;
+-- Preguntas hechas a los asistentes (sin datos sensibles), para estadísticas de uso.
+CREATE TABLE IF NOT EXISTS rf_chat_log (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, usuario_id INT UNSIGNED NULL, bot VARCHAR(20) NOT NULL,
+ pregunta VARCHAR(500) NOT NULL, intencion VARCHAR(40) NOT NULL, creado DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ INDEX(bot,creado)
+) ENGINE=InnoDB;

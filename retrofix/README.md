@@ -46,6 +46,7 @@ Alternativa Apache: colocar el proyecto en htdocs/retrofix y abrir http://localh
 - Cliente: espacio personal sin navegación promocional, perfil, solicitudes con fotografía opcional, cotizaciones, citas, seguimiento, bolsa, pedidos, ofertas de juegos usados, suscripciones, historial y comprobantes.
 - Especialista: únicamente reparaciones asignadas, diagnóstico, trabajo realizado, piezas, pruebas y bitácora.
 - Administración: cotizaciones versionadas, asignación, agenda, recepción y entregas, inventario, compras a clientes, planes, cuentas y roles, pagos, reportes y auditoría.
+- Asistentes: Rifi para clientes (describe juegos, planes y servicios) y el asistente del equipo (estadísticas de ventas e inventario). Ver [Asistentes conversacionales](#asistentes-conversacionales-chatbots).
 
 ### Reparación
 
@@ -65,6 +66,46 @@ Oferta → valoración del administrador → aceptación del cliente → recepci
 
 Selección → revisión de plataforma, duración, región e importe → solicitud → pago de prueba → entrega de referencia DEMO. Puede solicitarse renovación de una entrega anterior. Las condiciones confirmadas no cambian con el catálogo. Las fechas de vigencia se capturan expresamente; si no se conocen, quedan sin verificar.
 
+## Asistentes conversacionales (chatbots)
+
+RetroFix incluye dos asistentes que funcionan **completamente en local**, dentro del mismo servidor PHP: no usan servicios externos de IA ni claves de API. Interpretan la pregunta con reglas y palabras clave (sin acentos ni mayúsculas) y responden con datos vivos de MySQL. Se abren con el botón flotante de cualquier página o desde **Asistente** en el menú (`index.php?p=asistente`).
+
+### 1. Rifi · asistente para clientes (describe productos)
+
+Disponible para visitantes y clientes.
+
+| Pregunta de ejemplo | Respuesta |
+| --- | --- |
+| “Háblame de Halo Infinite”, “zelda precio” | Ficha del juego: descripción, precio, condición, formato, género, existencias y copias vendidas, con enlace a la ficha. |
+| “Juegos de Switch de menos de $900”, “juegos usados de PS5”, “juegos baratos” | Catálogo filtrado por plataforma, condición y precio. |
+| “Recomiéndame algo de carreras” | Recomendación según género, plataforma, precio y popularidad. |
+| “Planes de Xbox” | Planes de suscripción con duración y precio. |
+| “Mi consola no enciende”, “mi control tiene drift” | Orientación por síntoma, pasos previos y servicio sugerido. |
+| “¿Cómo va mi reparación?”, “RF-00001”, “mis pedidos” | Estado y bitácora de las operaciones propias (requiere sesión de cliente). |
+| “¿Cómo pago?”, “¿cuánto tarda?”, “quiero vender un juego” | Preguntas frecuentes del negocio. |
+
+### 2. Asistente del equipo (estadísticas de ventas)
+
+Disponible para administración y especialistas. El administrador obtiene estadísticas; el especialista, su cola de trabajo (las ventas le están restringidas). El equipo también puede probar a Rifi desde la pestaña **Atención a clientes**.
+
+| Pregunta de ejemplo | Respuesta |
+| --- | --- |
+| “¿Cuánto vendimos este mes?”, “resumen de ventas de hoy” | Ingresos cobrados por línea de negocio, pedidos, unidades y cancelaciones, con gráfica. |
+| “Top 5 más vendidos de la semana” | Ranking de videojuegos por unidades e importe. |
+| “Ventas por día de los últimos 30 días” | Gráfica de columnas diaria, promedio y mejor día. |
+| “Compara con el mes pasado” | Variación contra el mismo tramo del mes anterior. |
+| “Ventas por plataforma”, “ticket promedio”, “métodos de pago”, “mejores clientes” | Indicadores de venta. |
+| “Inventario bajo”, “¿qué está agotado?” | Títulos con 2 unidades o menos y prioridad para resurtir. |
+| “Estado del taller”, “reseñas” | Expedientes por estado, carga por especialista y satisfacción. |
+| “¿Qué preguntan los clientes?” | Temas más consultados a Rifi y preguntas que no entendió. |
+| Especialista: “mis trabajos pendientes”, “próximas citas” | Reparaciones asignadas por etapa y agenda. |
+
+Periodos reconocidos: hoy, ayer, esta semana, este mes, mes pasado, este año, todo el historial y “últimos N días”.
+
+**Datos de prueba para estadísticas (solo local).** `php app/demo_ventas.php` crea ~100 pedidos pagados y algunas suscripciones repartidos en los últimos 75 días para que las gráficas tengan contenido. Es idempotente y no modifica existencias. No ejecutarlo en una base con datos reales.
+
+**Detalles técnicos.** Lógica en `app/chatbot.php`; interfaz en `assets/js/chatbot.js` y `assets/css/chatbot.css`. Endpoint JSON `index.php?p=chat_api` (POST con CSRF, límite de 40 mensajes por minuto, permisos por rol). El navegador dibuja tablas y gráficas con `textContent`, sin insertar HTML, compatible con la política CSP del sitio. Las preguntas se registran en `rf_chat_log` para la estadística de uso; si la tabla no existe en una instalación anterior se crea automáticamente.
+
 ## Seguridad y datos
 
 Contraseñas con password_hash/password_verify, sesiones regeneradas al autenticar, cookies HttpOnly/SameSite, CSRF en formularios, consultas preparadas, validación de propiedad y rol, escape de HTML y cabeceras de seguridad. Imágenes JPG/PNG/WebP de hasta 3 MB, nombres aleatorios y acceso mediante un expediente autorizado. Una imagen por solicitud u oferta.
@@ -82,7 +123,10 @@ Montos almacenados como centavos enteros. Transacciones para operaciones relacio
 - app/*views.php, detail.php, ui.php: pantallas y componentes.
 - app/schema.sql y database.sql: esquema aditivo.
 - app/install.php: instalación, importación y catálogo inicial.
+- app/chatbot.php y app/assistant_view.php: asistentes conversacionales y su página.
+- app/demo_ventas.php: ventas de demostración para pruebas locales del asistente de estadísticas.
 - assets/css/retrofix.css y assets/js/retrofix.js: diseño adaptable e interacciones.
+- assets/css/chatbot.css y assets/js/chatbot.js: widget y página de los asistentes.
 - dev-router.php: servidor local con rutas internas protegidas.
 - Las rutas PHP de la primera versión redirigen a la nueva aplicación; su lógica anterior no se ejecuta.
 

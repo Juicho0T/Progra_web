@@ -4,6 +4,7 @@ ob_start();
 require __DIR__.'/bootstrap.php';
 require __DIR__.'/actions.php';
 $pagina=(string)($_GET['p']??'inicio');$error=null;
+if($pagina==='chat_api'){require __DIR__.'/ui.php';require __DIR__.'/chatbot.php';chat_api();}
 try {
  exigir((bool)fila("SELECT valor FROM rf_meta WHERE clave='importacion_v1'"),'Ejecuta php app/install.php para preparar RetroFix.');
  if ($_SERVER['REQUEST_METHOD']==='POST') {
