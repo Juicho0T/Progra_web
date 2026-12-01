@@ -4,6 +4,8 @@
 
 ## Acceso y roles
 
+Los asistentes pueden utilizar Ollama en el equipo local y muestran la etiqueta **IA local** cuando redacta el modelo. Si está apagado o desactivado, continúan con reglas. Consulta la [configuración](../retrofix/README.md#ia-local-con-ollama).
+
 Inicia sesión con las claves de evaluación entregadas en privado. El panel cambia según el rol.
 
 | Rol | Opciones principales |

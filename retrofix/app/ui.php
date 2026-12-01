@@ -27,7 +27,7 @@ function chat_componente(string $bot,string $id): string {
  $info=$bot==='equipo'?['Asistente del equipo','Ventas, inventario y taller','≡']:['Rifi · Asistente RetroFix','Juegos, planes y reparaciones','r'];
  $placeholder=$bot==='equipo'?'Ej. ¿Cuánto vendimos este mes?':'Ej. Háblame de Halo Infinite';
  return '<div class="chat" id="'.e($id).'" data-chat data-bot="'.e($bot).'" data-csrf="'.e(csrf()).'" data-endpoint="'.e(ruta('chat_api')).'">'
- .'<div class="chat-head"><span class="chat-avatar chat-avatar-'.e($bot).'" aria-hidden="true">'.e($info[2]).'</span><div><strong>'.e($info[0]).'</strong><small><i class="chat-dot" aria-hidden="true"></i>'.e($info[1]).'</small></div>'
+ .'<div class="chat-head"><span class="chat-avatar chat-avatar-'.e($bot).'" aria-hidden="true">'.e($info[2]).'</span><div><strong>'.e($info[0]).'</strong><small data-chat-subtitle><i class="chat-dot" aria-hidden="true"></i>'.e($info[1]).'</small></div>'
  .'<button type="button" class="chat-icon" data-chat-reset title="Nueva conversación" aria-label="Nueva conversación">↺</button><button type="button" class="chat-icon chat-close" data-chat-close title="Cerrar" aria-label="Cerrar asistente">✕</button></div>'
  .'<div class="chat-log" role="log" aria-live="polite" aria-label="Conversación"></div>'
  .'<div class="chat-chips" aria-label="Sugerencias"></div>'

@@ -16,6 +16,8 @@ declare(strict_types=1);
 
 const CHAT_MAX_HISTORIAL = 40;
 const CHAT_MAX_POR_MINUTO = 40;
+require_once __DIR__.'/ollama.php';
+require_once __DIR__.'/chat_contexto.php';
 
 /* ---------- Utilidades de lenguaje ---------- */
 
@@ -635,10 +637,15 @@ function chat_api(): void {
         $hist = &$_SESSION['chat'][$clave];
         $hist ??= [];
         $op = (string)($_POST['op'] ?? 'mensaje');
-        if ($op === 'reiniciar') $hist = [];
+        if ($op === 'reiniciar') {
+            $hist = [];
+            unset($_SESSION['chat_contexto'][$clave]);
+            $_SESSION['chat_generacion'][$clave] = ($_SESSION['chat_generacion'][$clave] ?? 0) + 1;
+        }
         if ($op === 'historial' || $op === 'reiniciar') {
             if (!$hist) $hist[] = ['b', chat_bienvenida($bot, $u)];
-            $salida(200, ['ok' => true, 'historial' => $hist]);
+            $activo = ia_disponible();
+            $salida(200, ['ok' => true, 'historial' => $hist, 'motor'=>$activo ? 'ia' : 'reglas', 'ia_activa'=>$activo]);
         }
         $msg = trim((string)($_POST['mensaje'] ?? ''));
         if ($msg === '' || mb_strlen($msg) > 400) $salida(422, ['ok' => false, 'error' => 'Escribe una pregunta de hasta 400 caracteres.']);
@@ -647,13 +654,41 @@ function chat_api(): void {
         if (count($_SESSION['chat_t']) >= CHAT_MAX_POR_MINUTO) $salida(429, ['ok' => false, 'error' => 'Vas muy rápido. Espera unos segundos.']);
         $_SESSION['chat_t'][] = $ahora;
 
-        $r = $bot === 'equipo' ? chat_equipo($msg, $u) : chat_cliente($msg, $u);
+        $completo = chat_completar($msg, $_SESSION['chat_contexto'][$clave] ?? []);
+        $r = $bot === 'equipo' ? chat_equipo($completo, $u) : chat_cliente($completo, $u);
+        // Una pregunta por otra plataforma conserva el juego, pero nunca atribuye
+        // su precio o existencias a una versión que el catálogo no contiene.
+        if ($bot === 'cliente' && $completo !== $msg && chat_plataforma(chat_normalizar($msg))) {
+            $plataforma = chat_plataforma(chat_normalizar($msg))[0];
+            $producto = $_SESSION['chat_contexto'][$clave]['producto'] ?? '';
+            if ($producto !== '') {
+                $coincidencias = array_filter(chat_buscar_productos(chat_normalizar($producto)), function ($p) use ($plataforma) {
+                    return chat_plataforma(chat_normalizar($p['plataforma']))[0] === $plataforma;
+                });
+                if (!$coincidencias) $r = ['intencion'=>'producto'] + chat_resp("No hay una versión de $producto para $plataforma en el catálogo actual.");
+            }
+        }
         $intencion = (string)($r['intencion'] ?? 'desconocida'); unset($r['intencion']);
+        $r['motor'] = 'reglas';
+        $contexto = chat_recordar($completo, $intencion, []);
         chat_registrar($u, $bot, $msg, $intencion);
-        $hist[] = ['u', $msg];
-        $hist[] = ['b', $r];
-        $hist = array_slice($hist, -CHAT_MAX_HISTORIAL);
-        $salida(200, ['ok' => true, 'respuesta' => $r]);
+        $hechos = ia_hechos($r);
+        $activo = config_ia()['activo'] && ia_disponible();
+        if ($activo && $intencion === 'desconocida') $hechos .= "\n".chat_contexto_abierto($bot,$u);
+        $previo = $hist;
+        // Evita mantener bloqueada la sesión durante la generación del modelo.
+        // php -S en Windows sigue siendo monohilo: usar Apache para concurrencia.
+        $generacion = $_SESSION['chat_generacion'][$clave] ?? 0;
+        session_write_close();
+        if ($activo) $r = ia_redactar($r,$msg,$previo,$bot,$hechos);
+        session_start();
+        if (($_SESSION['uid'] ?? 0) == ($u['id'] ?? 0) && ($_SESSION['chat_generacion'][$clave] ?? 0) === $generacion) {
+            $_SESSION['chat_contexto'][$clave] = $contexto;
+            $_SESSION['chat'][$clave][] = ['u', $msg];
+            $_SESSION['chat'][$clave][] = ['b', $r];
+            $_SESSION['chat'][$clave] = array_slice($_SESSION['chat'][$clave], -CHAT_MAX_HISTORIAL);
+        }
+        $salida(200, ['ok' => true, 'respuesta' => $r, 'motor'=>$r['motor']]);
     } catch (Throwable $e) {
         error_log('RetroFix chat: '.$e->getMessage());
         $salida(500, ['ok' => false, 'error' => 'No pude consultar la información. Intenta de nuevo.']);

@@ -24,6 +24,8 @@ Proyecto académico de Desarrollo Web. RetroFix permite gestionar reparaciones d
 
 ## Características
 
+Los dos asistentes admiten [IA local opcional con Ollama](retrofix/README.md#ia-local-con-ollama), con respaldo automático de reglas y memoria de seguimiento.
+
 - Portada, servicios, catálogo con filtros y detalle de videojuegos.
 - Registro, inicio de sesión y perfiles con roles de cliente, especialista y administrador.
 - Solicitudes de reparación, cotizaciones versionadas, autorización, citas, asignación y bitácora técnica.

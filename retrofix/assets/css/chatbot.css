@@ -110,3 +110,9 @@
 }
 @media (prefers-reduced-motion:reduce){.chat-msg,.chat-popover{animation:none}.chat-bar-fill{transition:none}}
 @media print{.chat-widget{display:none!important}}
+.chat-motor-label {
+  display: block;
+  color: #2997ff;
+  font-size: 11px;
+  margin-bottom: 6px;
+}
