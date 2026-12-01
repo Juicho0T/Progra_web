@@ -87,6 +87,9 @@
       try {
         const [j] = await Promise.all([api({ op: 'mensaje', mensaje: texto }), new Promise(r => setTimeout(r, 350))]);
         typing.remove(); pintar('b', j.respuesta);
+        // Respuestas largas: mostrar su inicio en lugar de saltar al final.
+        const ultima = log.lastElementChild;
+        if (ultima && ultima.offsetHeight > log.clientHeight * 0.7) { log.scrollTop = ultima.offsetTop - 12; ocupado = false; form.classList.remove('is-busy'); input.focus({ preventScroll: true }); return; }
       } catch (e) { typing.remove(); log.append(el('div', 'chat-msg is-error', e.message)); }
       ocupado = false; form.classList.remove('is-busy'); scroll(); input.focus({ preventScroll: true });
     }

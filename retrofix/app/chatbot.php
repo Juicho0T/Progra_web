@@ -205,7 +205,7 @@ function chat_genero(array $p): string {
 
 function chat_describir_producto(array $p, string $n): array {
     $stock = (int)$p['stock'];
-    $disp = $stock === 0 ? 'Por ahora está agotado.' : ($stock <= 2 ? "Quedan solo $stock unidades." : "Hay $stock unidades disponibles.");
+    $disp = $stock === 0 ? 'Por ahora está agotado.' : ($stock === 1 ? 'Queda solo 1 unidad.' : ($stock <= 2 ? "Quedan solo $stock unidades." : "Hay $stock unidades disponibles."));
     $genero = chat_genero($p);
     $vendidos = (int)consulta("SELECT COALESCE(SUM(i.cantidad),0) FROM rf_order_items i JOIN rf_orders o ON o.id=i.pedido_id WHERE i.producto_id=? AND o.estado<>'cancelado'", [$p['id']])->fetchColumn();
     $extra = $vendidos > 0 ? "Otros jugadores ya se llevaron $vendidos ".($vendidos === 1 ? 'copia' : 'copias').'.' : '';
