@@ -34,7 +34,7 @@ Los dos asistentes admiten [IA local opcional con Ollama](retrofix/README.md#ia-
 - Pagos simulados, comprobantes internos, reportes y registro de actividad.
 - **Asistente para clientes (Rifi):** describe videojuegos, recomienda, muestra planes, orienta sobre fallas y consulta el estado de reparaciones y pedidos.
 - **Asistente para empleados:** estadísticas de ventas (ingresos, más vendidos, ventas por día, comparación mensual, inventario bajo) y cola de trabajo de especialistas.
-- Interfaz adaptable en blanco y azul: fondo blanco, superficies azul claro, texto azul marino y acciones en azul.
+- Interfaz "universo de stickers sobre papel pastel": tipografía de exhibición enorme, contornos negros, botones en píldora, stickers propios de videojuegos, cinta azul animada y bandas de color por sección.
 
 ## Organización del repositorio
 

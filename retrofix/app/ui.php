@@ -30,7 +30,7 @@ function portada_url(array $g): ?string {
  foreach(['jpg','png','webp'] as $ext){$rel='assets/images/juegos/'.$sku.'.'.$ext;$abs=__DIR__.'/../'.$rel;if(is_file($abs))return $rel.'?v='.filemtime($abs);}
  return null;
 }
-function arte_juego(array $g): string {$img=portada_url($g);if($img)return '<div class="game-art has-cover"><img src="'.e($img).'" alt="Portada de '.e($g['titulo']).'" loading="lazy" decoding="async"></div>';return '<div class="game-art art-'.e($g['arte']).'" aria-hidden="true"><div class="orbit"></div><div class="landscape"></div><span>'.e($g['plataforma']).'</span><strong>'.e($g['titulo']).'</strong><small>RETROFIX / SELECCIÓN</small></div>';}
+function arte_juego(array $g): string {$img=portada_url($g);$pc=plat_clase((string)($g['plataforma']??''));if($img)return '<div class="game-art has-cover '.$pc.'"><img src="'.e($img).'" alt="Portada de '.e($g['titulo']).'" loading="lazy" decoding="async"></div>';return '<div class="game-art art-'.e($g['arte']).' '.$pc.'" aria-hidden="true"><div class="orbit"></div><div class="landscape"></div><span>'.e($g['plataforma']).'</span><strong>'.e($g['titulo']).'</strong><small>RETROFIX / SELECCIÓN</small></div>';}
 function mando(string $class=''): string {return '<div class="controller-scene '.e($class).'" aria-hidden="true"><div class="controller"><div class="controller-top"></div><div class="dpad"></div><div class="stick stick-left"></div><div class="stick stick-right"></div><div class="face-buttons"><i></i><i></i><i></i><i></i></div><div class="controller-light"></div></div><div class="controller-shadow"></div></div>';}
 function lista_operaciones(string $tipo,array $rows): void {if(!$rows){vacio('Aquí empieza tu siguiente paso.','Cuando registres una operación, podrás seguirla desde este espacio.');return;}echo '<div class="record-list">';foreach($rows as $r){$title=$r['titulo']??$r['nombre']??$r['servicio']??'Operación';echo '<a class="record" href="'.e(ruta('detalle',['tipo'=>$tipo,'id'=>$r['id']])).'"><div><small>'.e(folio($tipo,(int)$r['id'])).' · '.e(date('d/m/Y',strtotime($r['creado']))).'</small><h3>'.e($title).'</h3></div><div>'.badge($r['estado']).'<span class="chevron">'.icono('chevron').'</span></div></a>';}echo '</div>';}
 function listar_usuario(string $tipo): array {$u=usuario();$tabla=['reparacion'=>'rf_repairs','pedido'=>'rf_orders','suscripcion'=>'rf_subscriptions','oferta'=>'rf_offers'][$tipo];$where='1=1';$params=[];if($u['rol']==='cliente'){$where='cliente_id=?';$params=[$u['id']];}elseif($u['rol']==='especialista'){$where='tecnico_id=?';$params=[$u['id']];}return filas("SELECT * FROM $tabla WHERE $where ORDER BY id DESC",$params);}
@@ -51,4 +51,27 @@ function chat_componente(string $bot,string $id): string {
  .'<div class="chat-chips" aria-label="Sugerencias"></div>'
  .'<form class="chat-form" autocomplete="off"><label class="sr-only" for="'.e($id).'-msg">Escribe tu pregunta</label><input id="'.e($id).'-msg" name="mensaje" maxlength="400" placeholder="'.e($placeholder).'" required><button type="submit" aria-label="Enviar" disabled>'.chat_icono('enviar').'</button></form>'
  .'</div>';
+}
+
+/** Clase de color según la plataforma (fondo de la tarjeta del juego). */
+function plat_clase(string $plataforma): string {
+ $p=mb_strtolower($plataforma);
+ return str_contains($p,'xbox')?'plat-xbox':(str_contains($p,'nintendo')||str_contains($p,'switch')?'plat-nintendo':(str_contains($p,'ps')||str_contains($p,'playstation')?'plat-ps':'plat-otra'));
+}
+/** Stickers propios de RetroFix: figuras planas con contorno negro, dibujadas aquí (sin recursos externos). */
+function sticker(string $tipo,string $clase=''): string {
+ $f=[
+  'control'=>'<path d="M14 20h36c8 0 12 6 13 14l1 10c1 7-6 10-10 5l-6-7H16l-6 7c-4 5-11 2-10-5l1-10c1-8 5-14 13-14z" fill="#5c4ade"/><path d="M17 29v9M12.5 33.5h9" stroke="#fff" stroke-width="3.4"/><circle cx="44" cy="30" r="3" fill="#ffd731"/><circle cx="50" cy="36" r="3" fill="#55db9c"/>',
+  'moneda'=>'<circle cx="32" cy="32" r="26" fill="#ffd731"/><circle cx="32" cy="32" r="19" fill="none"/><path d="m32 20 3.6 7.6 8.2 1-6 5.7 1.5 8.2L32 38.6l-7.3 3.9 1.5-8.2-6-5.7 8.2-1z" fill="#fff"/>',
+  'llave'=>'<path d="M41 8a14 14 0 0 0-13 19L9 46a5 5 0 0 0 7 7l19-19A14 14 0 0 0 54 21l-8 8-8-2-2-8 8-8a14 14 0 0 0-3-3z" fill="#fb4903"/>',
+  'cartucho'=>'<path d="M12 8h40v40l-6 8H18l-6-8z" fill="#e9ccff"/><rect x="19" y="15" width="26" height="20" rx="3" fill="#fff"/><path d="M24 48v6M30 48v6M36 48v6M42 48v6" stroke="#000" stroke-width="2.4"/>',
+  'estrella'=>'<path d="m32 5 7.6 16.4 17.9 2.1-13.2 12.3 3.5 17.7L32 44.6 16.2 53.5l3.5-17.7L6.5 23.5l17.9-2.1z" fill="#55db9c"/>',
+  'corazon'=>'<path d="M32 55S7 40 7 23c0-8 6-14 13-14 5 0 9 3 12 7 3-4 7-7 12-7 7 0 13 6 13 14 0 17-25 32-25 32z" fill="#fb4903"/>',
+ ][$tipo]??'';
+ return '<svg class="sticker sticker-'.e($tipo).' '.e($clase).'" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><g stroke="#000" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">'.$f.'</g></svg>';
+}
+/** Cinta azul "inflada": tres trazos planos (sombra, cuerpo y brillo) que se dibujan al cargar. */
+function cinta(string $clase=''): string {
+ $d='M-60 330 C 160 120, 360 120, 520 300 S 880 520, 1040 300 S 1360 80, 1520 260';
+ return '<svg class="cinta '.e($clase).'" viewBox="0 0 1460 520" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="cinta-sombra" d="'.$d.'" pathLength="1"/><path class="cinta-cuerpo" d="'.$d.'" pathLength="1"/><path class="cinta-brillo" d="'.$d.'" pathLength="1"/></svg>';
 }
