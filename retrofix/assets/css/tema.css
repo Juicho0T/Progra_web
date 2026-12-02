@@ -1,0 +1,152 @@
+/* RetroFix — Tema blanco y azul.
+   Se carga después de retrofix.css, admin.css y cinematic.css: conserva su maquetación
+   y sustituye los colores por un lienzo blanco, superficies azul claro, texto azul marino
+   y un único azul de marca para acciones, enlaces y bandas destacadas. */
+
+:root{
+ color-scheme:light;
+ --rf-blanco:#ffffff;
+ --rf-niebla:#f4f8fd;   /* superficies */
+ --rf-hielo:#e8f1fc;    /* superficies activas y fondos de icono */
+ --rf-linea:#dbe5f2;    /* bordes */
+ --rf-control:#c3d3e8;  /* bordes de campos */
+ --rf-tinta:#0b1f3a;    /* texto principal */
+ --rf-gris:#56688a;     /* texto secundario */
+ --rf-azul:#0a62d0;     /* marca y acciones */
+ --rf-azul-hover:#0853b3;
+ --rf-azul-suave:#5d86c4;
+ --rf-marino:#0b1f3a;   /* pie de página */
+ --ink:var(--rf-tinta);--muted:var(--rf-gris);--paper:var(--rf-niebla);--line:var(--rf-linea);--blue:var(--rf-azul)
+}
+
+/* Base */
+body{background:var(--rf-blanco);color:var(--rf-tinta)}
+h1,h2,h3{color:var(--rf-tinta)}
+p,.muted{color:var(--rf-gris)}
+.eyebrow{color:var(--rf-azul);font-weight:600}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--rf-azul);outline-offset:3px}
+.skip{background:var(--rf-azul);color:#fff}
+
+/* Cabecera y aviso */
+.global-header{background:rgba(255,255,255,.92);border-color:var(--rf-linea)}
+.brand{color:var(--rf-tinta)}
+.brand-mark,.auth-card .brand-mark.large{background:var(--rf-azul);color:#fff}
+.brand-mark span{color:#b9d3f6}
+nav a{color:#34496b}
+nav a:hover,nav a[aria-current=page]{color:var(--rf-azul)}
+.bag-link span{background:var(--rf-hielo);color:var(--rf-azul);font-weight:600}
+.menu-toggle span{background:var(--rf-tinta)}
+.notice-bar{background:var(--rf-niebla);color:var(--rf-tinta);border-bottom:1px solid var(--rf-linea)}
+.notice-bar span{color:var(--rf-gris)}
+
+/* Portada */
+.hero{background:linear-gradient(180deg,#fff 0%,#fff 55%,var(--rf-niebla) 100%)}
+.hero .eyebrow{color:var(--rf-azul);font-weight:500}
+.hero h1{color:var(--rf-tinta)}
+.hero h1 span{color:var(--rf-azul)}
+.hero-media{background:#000;border-radius:28px;object-fit:contain;margin-top:12px}
+.hero-caption{color:var(--rf-gris);border-color:var(--rf-linea)}
+
+/* Botones y enlaces */
+.button{background:var(--rf-azul);color:#fff}
+.button:hover,.button:not(.ghost):not(.dark):not(.danger):hover{background:var(--rf-azul-hover)}
+.button.ghost{background:transparent;color:var(--rf-azul)}
+.button.ghost:hover{background:var(--rf-hielo);color:var(--rf-azul-hover)}
+.button.dark{background:var(--rf-tinta);color:#fff}
+.button.dark:hover{background:#163257}
+.button.danger{background:#fdecee;color:#a1232f}
+.text-link,.back,td a{color:var(--rf-azul)}
+.text-link:hover,.back:hover{color:var(--rf-azul-hover)}
+
+/* Secciones de la portada */
+.soft{background:var(--rf-niebla)}
+.section-title h2 span{color:var(--rf-azul-suave)}
+.feature-card,.games-card,.plans-card{background:#fff;color:var(--rf-tinta);border:1px solid var(--rf-linea)}
+.feature-card:hover{background:#fff;border-color:#b7cdec;box-shadow:0 10px 30px rgba(10,98,208,.08)}
+.feature-card p,.plans-card p,.plans-card .eyebrow{color:var(--rf-gris)}
+.feature-card .eyebrow{color:var(--rf-azul)}
+.circle-link,.plans-card .circle-link{background:var(--rf-hielo);color:var(--rf-azul)}
+.plan-art{background:var(--rf-azul);border-color:var(--rf-azul);color:#fff}
+.plan-art b,.plan-art span{color:#fff}
+.game-stack i{filter:none}
+.steps article>span{color:var(--rf-azul);border-color:var(--rf-linea)}
+.about{background:var(--rf-azul);color:#fff}
+.about h2{color:#fff}
+.about p,.about .eyebrow{color:#d6e5fa}
+.about .platforms{color:#d6e5fa}
+.about .button.ghost{color:#fff;border:1px solid rgba(255,255,255,.55)}
+.about .button.ghost:hover{background:rgba(255,255,255,.12);color:#fff}
+
+/* Tarjetas, métricas y catálogo */
+.card,.subtle,.product-card,.plan-card,.service-intro,.trade-banner,.empty{background:#fff;color:var(--rf-tinta);border:1px solid var(--rf-linea)}
+.subtle,.metrics>div,.product-visual,.trade-banner{background:var(--rf-niebla);color:var(--rf-tinta);border:1px solid var(--rf-linea)}
+.metrics strong{color:var(--rf-azul)}
+.metrics span{color:var(--rf-gris)}
+.product-card:hover{background:#fff;border-color:#b7cdec;box-shadow:0 10px 30px rgba(10,98,208,.08)}
+.product-copy small{color:var(--rf-gris)}
+.product-price,.price,.facts strong{color:var(--rf-tinta)}
+.product-price span{color:var(--rf-azul)}
+.platform-emblem,.platform-emblem.xbox,.platform-emblem.ps{background:var(--rf-hielo);color:var(--rf-azul)}
+.service-icon{color:var(--rf-azul)}
+.game-art{filter:none}
+.game-art.has-cover{background:radial-gradient(120% 90% at 50% 0%,var(--rf-hielo),var(--rf-niebla) 70%)}
+.game-art.has-cover img{box-shadow:0 12px 28px rgba(11,31,58,.22)}
+.product-visual .game-art.has-cover img{box-shadow:0 22px 46px rgba(11,31,58,.25)}
+.cart-row .game-art.has-cover img{box-shadow:0 6px 16px rgba(11,31,58,.2)}
+.cart-row{border-color:var(--rf-linea)}
+.cover-current{border-color:var(--rf-linea);background:var(--rf-niebla)}
+
+/* Formularios */
+label{color:#34496b}
+input,select,textarea{background:#fff;color:var(--rf-tinta);border-color:var(--rf-control)}
+input:focus,select:focus,textarea:focus{border-color:var(--rf-azul)}
+input::placeholder,textarea::placeholder{color:#8a9ab3}
+input[type=checkbox]{accent-color:var(--rf-azul)}
+.auth-card h1{color:var(--rf-tinta)}
+
+/* Avisos y estados */
+.alert,.alert.info{background:#eaf2fd;color:#0b3a75;border-color:#bcd4f5}
+.alert.error{background:#fdecee;color:#8f1f2a;border-color:#f3c4ca}
+.alert.success{background:#e8f6ee;color:#1d5c37;border-color:#bfe3cd}
+.badge{background:#eef3f9;color:#34496b}
+.state-entregada,.state-entregado,.state-pagado,.state-aceptada,.state-terminada{background:#e3f4ea;color:#1d5c37}
+.state-rechazada,.state-cancelada,.state-cancelado,.state-reembolsado{background:#fdecee;color:#8f1f2a}
+.state-cotizada,.state-pausada,.state-pendiente,.state-valorada{background:#fff4dc;color:#7a5200}
+.state-asignada,.state-diagnostico,.state-reparando,.state-pruebas,.state-aprobada,.state-confirmado,.state-confirmada,.state-lista,.state-recibida{background:var(--rf-hielo);color:var(--rf-azul-hover)}
+.record{border-color:var(--rf-linea)}
+.record:hover{background:var(--rf-niebla)}
+.timeline li:before{background:var(--rf-azul);box-shadow:0 0 0 5px #fff}
+.delivery-code{color:var(--rf-tinta);background:var(--rf-niebla)}
+.stars{color:#e8a200}
+table th{color:var(--rf-gris)}
+td small{display:block;margin-top:2px;color:var(--rf-gris)}
+table td,table th{border-color:var(--rf-linea)}
+
+/* Administración */
+.admin-navigation{background:var(--rf-niebla);border-color:var(--rf-linea)}
+.admin-navigation a{color:#34496b}
+.admin-navigation a:hover{background:var(--rf-hielo);color:var(--rf-azul)}
+.admin-navigation a[aria-current=page]{background:var(--rf-azul);color:#fff}
+.priority-card,.admin-tool,.admin-workflow{background:#fff;border-color:var(--rf-linea);color:var(--rf-tinta)}
+.priority-card:first-child{background:var(--rf-azul);border-color:var(--rf-azul);color:#fff}
+.priority-card:first-child .priority-action{border-color:rgba(255,255,255,.35)}
+.priority-card:hover,.admin-tool:hover{background:var(--rf-niebla);box-shadow:none}
+.priority-card:first-child:hover{background:var(--rf-azul-hover)}
+.tool-number{background:var(--rf-hielo);color:var(--rf-azul)}
+.admin-tool-group>h3{color:var(--rf-gris);border-color:var(--rf-linea)}
+.admin-workflow{background:var(--rf-niebla)}
+.admin-workflow p{color:var(--rf-gris)}
+.request-info,.quote-summary,.admin-request .actions{border-color:var(--rf-linea)}
+
+/* Pie de página */
+footer{background:var(--rf-marino);color:#b9c7dc}
+footer p,.footer-inner .brand{color:#b9c7dc}
+.footer-inner .brand{color:#fff}
+.footer-inner a{color:#d6e2f2}
+.footer-inner a:hover{color:#fff}
+.footer-bottom{border-color:rgba(255,255,255,.14);color:#8fa3c2}
+
+@media(max-width:740px){
+ #navegacion{background:#fff;border-color:var(--rf-linea);box-shadow:0 12px 30px rgba(11,31,58,.08)}
+}
+@media print{footer{background:#fff;color:#000}}

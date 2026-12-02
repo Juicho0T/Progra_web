@@ -177,6 +177,7 @@ Montos almacenados como centavos enteros. Transacciones para operaciones relacio
 - app/demo_ventas.php: ventas de demostración para pruebas locales del asistente de estadísticas.
 - assets/css/retrofix.css y assets/js/retrofix.js: diseño adaptable e interacciones.
 - assets/css/chatbot.css y assets/js/chatbot.js: widget y página de los asistentes.
+- assets/css/tema.css: paleta blanco y azul. Se carga al final y define todos los colores del sitio (variables `--rf-*`); la maquetación sigue en retrofix.css, admin.css y cinematic.css.
 - dev-router.php: servidor local con rutas internas protegidas.
 - Las rutas PHP de la primera versión redirigen a la nueva aplicación; su lógica anterior no se ejecuta.
 
