@@ -217,6 +217,8 @@ function chat_describir_producto(array $p, string $n): array {
         ['Género', ucfirst($genero)], ['Existencias', $stock > 0 ? (string)$stock : 'Agotado'], ['Entrega', 'Recogida en taller'],
     ]];
     $resp['enlaces'] = [['Ver ficha del juego', ruta('producto', ['id' => $p['id']])]];
+    $portada = portada_url($p);
+    if ($portada) $resp['imagen'] = $portada;
     $similares = filas('SELECT id,titulo FROM rf_products WHERE activo=1 AND stock>0 AND id<>? AND plataforma=? ORDER BY RAND() LIMIT 2', [$p['id'], $p['plataforma']]);
     $resp['sugerencias'] = array_merge(array_map(fn($s) => 'Háblame de '.$s['titulo'], $similares), ['Recomiéndame un juego']);
     return $resp;

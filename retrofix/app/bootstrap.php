@@ -49,6 +49,24 @@ function foto_subir(): ?string {
     $dir=__DIR__.'/../storage/uploads';if (!is_dir($dir)) mkdir($dir,0775,true);
     $name=bin2hex(random_bytes(24)).'.'.$ext;exigir(move_uploaded_file($f['tmp_name'],$dir.'/'.$name),'No fue posible guardar la imagen.');return $name;
 }
+/** Guarda la portada de un videojuego como assets/images/juegos/<SKU>.jpg. La imagen se vuelve a codificar (sin metadatos). */
+function portada_guardar(string $sku): bool {
+    $f=$_FILES['portada']??null;if (!$f || $f['error']===UPLOAD_ERR_NO_FILE) return false;
+    exigir($f['error']===UPLOAD_ERR_OK && $f['size']<=3*1024*1024,'La portada debe pesar menos de 3 MB.');
+    $mime=(new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
+    exigir(in_array($mime,['image/jpeg','image/png','image/webp'],true) && @getimagesize($f['tmp_name']),'Usa una portada JPG, PNG o WebP válida.');
+    $base=portada_base($sku);$dir=dirname($base);if (!is_dir($dir)) mkdir($dir,0775,true);
+    if (function_exists('imagecreatefromstring') && ($img=@imagecreatefromstring((string)file_get_contents($f['tmp_name'])))) {
+        $w=imagesx($img);$h=imagesy($img);$k=min(1,720/max($w,$h));$out=imagecreatetruecolor((int)round($w*$k),(int)round($h*$k));
+        imagecopyresampled($out,$img,0,0,0,0,imagesx($out),imagesy($out),$w,$h);portada_quitar($sku);exigir(imagejpeg($out,$base.'.jpg',85),'No fue posible guardar la portada.');
+    } else {
+        // Sin GD se conserva el archivo validado con su extensión real.
+        portada_quitar($sku);exigir(move_uploaded_file($f['tmp_name'],$base.'.'.['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'][$mime]),'No fue posible guardar la portada.');
+    }
+    return true;
+}
+function portada_base(string $sku): string { $sku=preg_replace('/[^A-Za-z0-9_-]/','',$sku);exigir($sku!=='','El SKU no permite guardar una portada.');return __DIR__.'/../assets/images/juegos/'.$sku; }
+function portada_quitar(string $sku): void { foreach(['jpg','png','webp'] as $ext) if (is_file(portada_base($sku).'.'.$ext)) unlink(portada_base($sku).'.'.$ext); }
 if (PHP_SAPI!=='cli') {
     $sessionDir=__DIR__.'/../storage/sessions';
     if(!is_dir($sessionDir))mkdir($sessionDir,0775,true);

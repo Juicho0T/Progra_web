@@ -37,7 +37,13 @@
 
   function mensajeBot(r) {
     const b = el('div', 'chat-msg is-bot');
-    (r.texto || []).forEach(p => b.append(el('p', '', p)));
+    let destino = b;
+    // Descripción de un juego: portada a la izquierda y texto a la derecha.
+    if (r.imagen && /^assets\/images\/juegos\/[A-Za-z0-9_-]+\.(jpg|png|webp)(\?v=\d+)?$/.test(r.imagen)) {
+      const fila = el('div', 'chat-product'); const img = el('img'); img.src = r.imagen; img.alt = ''; img.loading = 'lazy';
+      destino = el('div'); fila.append(img, destino); b.append(fila);
+    }
+    (r.texto || []).forEach(p => destino.append(el('p', '', p)));
     if (r.lista && r.lista.length) { const ul = el('ul'); r.lista.forEach(i => ul.append(el('li', '', i))); b.append(ul); }
     if (r.grafica && r.grafica.datos && r.grafica.datos.length) b.append(grafica(r.grafica));
     if (r.tabla && r.tabla.filas && r.tabla.filas.length) b.append(tabla(r.tabla));

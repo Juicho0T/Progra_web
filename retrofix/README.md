@@ -66,6 +66,21 @@ Oferta → valoración del administrador → aceptación del cliente → recepci
 
 Selección → revisión de plataforma, duración, región e importe → solicitud → pago de prueba → entrega de referencia DEMO. Puede solicitarse renovación de una entrega anterior. Las condiciones confirmadas no cambian con el catálogo. Las fechas de vigencia se capturan expresamente; si no se conocen, quedan sin verificar.
 
+## Portadas de videojuegos
+
+Cada juego muestra la imagen `assets/images/juegos/<SKU>.jpg` (también `.png` o `.webp`) si existe; si no, se dibuja una composición editorial. El administrador puede subir, reemplazar o quitar la portada desde **Inventario → Editar**. La imagen se valida como JPG, PNG o WebP de hasta 3 MB, se vuelve a codificar a 720 px como máximo (sin metadatos) y se guarda con el SKU como nombre. Al publicar en el hosting, sube también la carpeta `assets/images/juegos` y asegúrate de que tenga permisos de escritura si se van a subir portadas desde el panel.
+
+Portadas incluidas (Wikipedia en inglés, uso no comercial con fines de identificación):
+
+| SKU | Juego | Archivo de origen |
+| --- | --- | --- |
+| RF-001 | Horizon Forbidden West | Horizon_Forbidden_West_cover_art.jpg |
+| RF-002 | Forza Horizon 5 | Forza_Horizon_5_cover_art.jpg |
+| RF-003 | The Legend of Zelda: Tears of the Kingdom | The_Legend_of_Zelda_Tears_of_the_Kingdom_cover.jpg |
+| RF-004 | Halo Infinite | Halo_Infinite.png |
+| RF-005 | Gran Turismo 7 | Gran_Turismo_7_cover_art.jpg |
+| RF-006 | Super Mario Odyssey | Super_Mario_Odyssey.jpg |
+
 ## Asistentes conversacionales (chatbots)
 
 RetroFix incluye dos asistentes que funcionan **completamente en local**, dentro del mismo servidor PHP: no usan servicios externos de IA ni claves de API. Interpretan la pregunta con reglas y palabras clave (sin acentos ni mayúsculas) y responden con datos vivos de MySQL. Se abren con el botón flotante de cualquier página o desde **Asistente** en el menú (`index.php?p=asistente`).
@@ -183,7 +198,7 @@ Scripts reproducibles en `../tmp/retrofix-backup/test_flows.py` y `test_extra.py
 
 Los pagos, reembolsos, comprobantes y entregas digitales son simulados. No hay pasarela bancaria, activación real de Xbox/PlayStation, correo/SMS automático ni facturación fiscal. Las notificaciones son internas al consultar los expedientes. Precios y planes son ejemplos editables, no ofertas oficiales.
 
-Diseño inspirado en el tratamiento editorial de Apple (espacios, jerarquía tipográfica y tarjetas), con textos, interfaz y dibujos CSS propios. Las portadas son composiciones editoriales de demostración, no carátulas oficiales. Tipografía de sistema sin descargas externas.
+Diseño inspirado en el tratamiento editorial de Apple (espacios, jerarquía tipográfica y tarjetas), con textos, interfaz y dibujos CSS propios. Las portadas de los seis juegos del catálogo inicial son las carátulas oficiales publicadas en Wikipedia en inglés (versiones de baja resolución), usadas solo para identificar cada juego en esta demostración académica; sus derechos pertenecen a sus editores. Los juegos sin portada usan una composición editorial propia. Tipografía de sistema sin descargas externas.
 
 Antes de publicar en Internet se requiere endurecimiento adicional: HTTPS, credenciales seguras, permisos mínimos, limitación de acceso robusta fuera de la sesión, revisión de privacidad, copias programadas y pruebas de carga/concurrencia. El servidor PHP integrado no es para producción.
 

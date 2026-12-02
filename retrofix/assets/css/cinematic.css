@@ -85,3 +85,15 @@ nav a[aria-current=page]{color:#fff}
  .footer-inner,.footer-bottom{width:calc(100% - 40px)}
 }
 .footer-inner>p{margin-top:0}
+/* Portadas reales: la carátula completa, centrada sobre una superficie neutra, sin recortes. */
+.game-art.has-cover{display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:20px;background:radial-gradient(120% 90% at 50% 0%,#3a3a3c,#1d1d1f 70%);filter:none}
+.game-art.has-cover img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain;border-radius:6px;box-shadow:0 14px 32px #000a}
+.product-card:hover .game-art.has-cover img{transform:translateY(-3px);transition:transform .25s}
+.product-visual .game-art.has-cover{transform:none;box-shadow:none;background:transparent;padding:0}
+.product-visual .game-art.has-cover img{border-radius:10px;box-shadow:0 24px 50px #000b}
+.cart-row .game-art.has-cover{padding:0;background:transparent}
+.cart-row .game-art.has-cover img{border-radius:6px;box-shadow:0 8px 18px #0008}
+@media (prefers-reduced-motion:reduce){.product-card:hover .game-art.has-cover img{transform:none}}
+.cover-current{display:flex;gap:16px;align-items:center;margin:6px 0 18px;padding:14px;border:1px solid #38383b;border-radius:14px}
+.cover-current img{width:72px;height:auto;border-radius:6px}
+.cover-current p{margin:4px 0 8px}
