@@ -31,7 +31,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .global-header{background:rgba(255,255,255,.92);border-color:var(--rf-linea)}
 .brand{color:var(--rf-tinta)}
 .brand-mark,.auth-card .brand-mark.large{background:var(--rf-azul);color:#fff}
-.brand-mark span{color:#b9d3f6}
+.brand-mark span{color:#e1ecfc}
 nav a{color:#34496b}
 nav a:hover,nav a[aria-current=page]{color:var(--rf-azul)}
 .bag-link span{background:var(--rf-hielo);color:var(--rf-azul);font-weight:600}
@@ -60,7 +60,7 @@ nav a:hover,nav a[aria-current=page]{color:var(--rf-azul)}
 
 /* Secciones de la portada */
 .soft{background:var(--rf-niebla)}
-.section-title h2 span{color:var(--rf-azul-suave)}
+.section-title h2 span{color:#3f6aad}
 .feature-card,.games-card,.plans-card{background:#fff;color:var(--rf-tinta);border:1px solid var(--rf-linea)}
 .feature-card:hover{background:#fff;border-color:#b7cdec;box-shadow:0 10px 30px rgba(10,98,208,.08)}
 .feature-card p,.plans-card p,.plans-card .eyebrow{color:var(--rf-gris)}
@@ -72,8 +72,8 @@ nav a:hover,nav a[aria-current=page]{color:var(--rf-azul)}
 .steps article>span{color:var(--rf-azul);border-color:var(--rf-linea)}
 .about{background:var(--rf-azul);color:#fff}
 .about h2{color:#fff}
-.about p,.about .eyebrow{color:#d6e5fa}
-.about .platforms{color:#d6e5fa}
+.about p,.about .eyebrow{color:#e6effd}
+.about .platforms{color:#e6effd}
 .about .button.ghost{color:#fff;border:1px solid rgba(255,255,255,.55)}
 .about .button.ghost:hover{background:rgba(255,255,255,.12);color:#fff}
 
@@ -177,3 +177,81 @@ footer p,.footer-inner .brand{color:#b9c7dc}
  body:has(#navegacion.open) .chat-widget{display:none}
 }
 @media (prefers-reduced-motion:reduce){.nav-menu-panel{animation:none}}
+
+/* ===== Pulido de interfaz (revisión con impeccable, emil-design-eng y taste) ===== */
+:root{--ease-out:cubic-bezier(.23,1,.32,1)}
+
+/* Superficies del navegador con la paleta del sitio */
+::selection{background:#cfe0fa;color:var(--rf-tinta)}
+html{caret-color:var(--rf-azul);scrollbar-color:#b9cbe3 transparent}
+h1,h2,h3{text-wrap:balance}
+p,li{text-wrap:pretty}
+table,.metrics strong,.price,.product-price strong,.receipt-total,.quote-summary>strong{font-variant-numeric:tabular-nums}
+.text-link:hover,.back:hover,td a:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+input::placeholder,textarea::placeholder,.chat-form input::placeholder{color:#5f7190}
+
+/* Escala tipográfica fija para pantallas de trabajo */
+.page-heading{margin-bottom:36px}
+.page-heading h1{font-size:clamp(32px,3.4vw,44px);letter-spacing:-.025em;margin-bottom:12px}
+.page-heading>p:last-child{font-size:18px}
+.product-detail h1{margin-bottom:6px}
+.product-platform{font-size:17px;color:var(--rf-gris);margin-bottom:22px}
+
+/* Íconos de línea */
+.icon{width:1em;height:1em;display:inline-block;vertical-align:-.125em;flex-shrink:0}
+.circle-link{display:grid;place-items:center;line-height:1}
+.circle-link .icon{width:16px;height:16px}
+.empty-symbol{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--rf-hielo);color:var(--rf-azul);margin-bottom:6px}
+.empty-symbol .icon{width:26px;height:26px}
+.chevron{display:inline-grid;place-items:center;color:var(--rf-gris)}
+.chevron .icon{width:18px;height:18px}
+.priority-action .icon{width:16px;height:16px}
+
+/* Disponibilidad en tarjetas de la tienda */
+.product-price span.stock-tag{font-size:12px;font-weight:500;color:#1d5c37}
+.product-price span.stock-tag.is-out{color:#8f1f2a}
+
+/* Servicios sin ícono decorativo: la línea superior ordena la lectura */
+.service-grid+.grid .card h3,.grid.three .card h3{margin-top:0}
+.admin-tool>div{min-width:0}
+
+/* Respuesta al toque: botones y controles */
+.button,.chat-form button,.chat-fab,.chat-chip,.assistant-switch button,.chat-icon{transition:background-color 160ms var(--ease-out),color 160ms var(--ease-out),border-color 160ms var(--ease-out),transform 160ms var(--ease-out)}
+.button:active,.chat-form button:active:not(:disabled),.chat-fab:active,.chat-chip:active,.assistant-switch button:active,.chat-icon:active{transform:scale(.97)}
+.button.is-loading{opacity:.72;pointer-events:none}
+
+/* Una sola elevación: al pasar el cursor cambia el borde, sin sombra adicional */
+.feature-card:hover,.product-card:hover{box-shadow:none}
+@media (hover:hover) and (pointer:fine){
+ .feature-card,.product-card{transition:border-color 200ms var(--ease-out)}
+ .feature-card:hover,.product-card:hover{border-color:#9fbde6}
+}
+@media (hover:none){
+ .feature-card:hover,.product-card:hover{border-color:var(--rf-linea);background:#fff}
+ .product-card:hover .game-art.has-cover img{transform:none}
+}
+
+/* Menú de administración: entra desde su botón, rápido */
+.nav-menu-panel{transform-origin:top right;animation:nav-menu-in 160ms var(--ease-out)}
+@keyframes nav-menu-in{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+
+/* Portada: una entrada única al cargar */
+@media (prefers-reduced-motion:no-preference){
+ .hero h1,.hero .hero-copy,.hero .actions{animation:hero-rise 700ms var(--ease-out) both}
+ .hero .hero-copy{animation-delay:70ms}
+ .hero .actions{animation-delay:120ms}
+ .hero-media{animation:hero-reveal 900ms var(--ease-out) 140ms both}
+}
+@keyframes hero-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes hero-reveal{from{opacity:0;clip-path:inset(6% 6% 6% 6% round 28px)}to{opacity:1;clip-path:inset(0 round 28px)}}
+@media (prefers-reduced-motion:reduce){
+ .nav-menu-panel{animation:none}
+ .button:active,.chat-fab:active,.chat-chip:active{transform:none}
+}
+
+/* Tamaño mínimo legible y contraste (hallazgos del detector de impeccable) */
+.notice-bar,.eyebrow,.footer-bottom,.badge,.hero-caption,.admin-tool-group>h3,.priority-card>span:first-child,.metrics span{font-size:12px}
+.footer-bottom{color:#a9b9d2}
+.plan-art span{font-size:11px}
+.chat-chart.is-columns .chat-bar-label{font-size:11px}
+.game-art:not(.has-cover)::after{content:"";position:absolute;inset:auto 0 0 0;height:60%;background:linear-gradient(transparent,rgba(11,31,58,.55));z-index:1;pointer-events:none}

@@ -92,6 +92,8 @@
 .chat-widget.is-open .chat-fab-close{display:block}
 .chat-popover{width:min(400px,calc(100vw - 32px));height:min(600px,calc(100vh - 120px))}
 .chat-popover[hidden]{display:none}
+.chat-popover:not([hidden]){transform-origin:bottom right;animation:chat-pop 180ms cubic-bezier(.23,1,.32,1)}
+@keyframes chat-pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 .chat-popover .chat{height:100%;box-shadow:0 24px 60px rgba(11,31,58,.22)}
 
 /* Página del asistente */
@@ -119,5 +121,5 @@
  .assistant-top{align-items:stretch}.assistant-switch{display:flex;width:100%}.assistant-switch button{flex:1}
  .assistant-stage .chat{height:calc(100dvh - 260px);min-height:420px}
 }
-@media (prefers-reduced-motion:reduce){.chat-typing i{animation:none;opacity:.6}}
+@media (prefers-reduced-motion:reduce){.chat-typing i{animation:none;opacity:.6}.chat-popover:not([hidden]){animation:none}}
 @media print{.chat-widget{display:none!important}}

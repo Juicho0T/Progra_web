@@ -9,7 +9,7 @@ titulo('ADMINISTRACIÓN','Tu centro de control.','Revisa lo pendiente y entra di
 ?>
 <div class="admin-priorities">
 <?php foreach([['solicitudes','recibida',$pendientes,'Solicitudes por revisar','Revisar y cotizar'],['cotizaciones','',$esperando,'Esperando autorización','Ver cotizaciones'],['solicitudes','aprobada',$porAsignar,'Listas para asignar','Asignar especialista'],['reparaciones','terminada',$porEntregar,'Reparaciones terminadas','Gestionar entrega']] as [$page,$state,$count,$label,$action]):?>
-<a class="priority-card" href="<?=e(ruta($page,['estado'=>$state]))?>"><span><?=e($label)?></span><strong><?=$count?></strong><span class="priority-action"><?=e($action)?> <span aria-hidden="true">→</span></span></a>
+<a class="priority-card" href="<?=e(ruta($page,['estado'=>$state]))?>"><span><?=e($label)?></span><strong><?=$count?></strong><span class="priority-action"><?=e($action)?> <?=icono('flecha-der')?></span></a>
 <?php endforeach;?></div>
 <div class="admin-section-heading"><h2>Todas tus herramientas</h2><p>Organizadas por lo que necesitas hacer.</p></div>
 <?php
@@ -30,7 +30,7 @@ $groups=[
  ['usuarios','Usuarios y permisos','Administra clientes, especialistas y administradores.','11'],
  ['reportes','Reportes del negocio','Consulta ingresos simulados, actividad del taller y reseñas.','12'],
  ['auditoria','Registro de actividad','Revisa qué se modificó, cuándo y quién lo hizo.','13']]];
-foreach($groups as $group=>$items):?><section class="admin-tool-group"><h3><?=e($group)?></h3><div class="admin-tools"><?php foreach($items as [$page,$title,$description,$number]):?><a class="admin-tool" href="<?=e(ruta($page))?>"><span class="tool-number"><?=$number?></span><div><h4><?=e($title)?></h4><p><?=e($description)?></p><span class="text-link">Abrir sección →</span></div></a><?php endforeach;?></div></section><?php endforeach;?>
+foreach($groups as $group=>$items):?><section class="admin-tool-group"><h3><?=e($group)?></h3><div class="admin-tools"><?php foreach($items as [$page,$title,$description,$number]):?><a class="admin-tool" href="<?=e(ruta($page))?>"><div><h4><?=e($title)?></h4><p><?=e($description)?></p><span class="text-link">Abrir sección</span></div></a><?php endforeach;?></div></section><?php endforeach;?>
 <?php return;endif;
 $esCotizacion=$pagina==='cotizaciones';
 titulo('TALLER · ADMINISTRACIÓN',$esCotizacion?'Cotizaciones':($pagina==='solicitudes'?'Solicitudes de reparación':'Reparaciones y entregas'),$esCotizacion?'Consulta la última versión de cada presupuesto. Abre el expediente para ver su historial o enviar una nueva cotización.':'Revisa la información del cliente y su consola. Cada solicitud tiene un acceso directo a su expediente y presupuesto.');
