@@ -14,3 +14,8 @@ document.querySelectorAll('form').forEach(form => {
     if (preview) preview.textContent = 'Total: ' + new Intl.NumberFormat('es-MX', {style:'currency',currency:'MXN'}).format([...form.querySelectorAll('[data-cost]')].reduce((sum,field) => sum + Number(field.value || 0), 0));
   });
 });
+// Menús desplegables de la cabecera: se cierran al hacer clic fuera, con Escape o al abrir otro.
+const menus = [...document.querySelectorAll('[data-nav-menu]')];
+menus.forEach(menu => menu.addEventListener('toggle', () => { if (menu.open) menus.forEach(m => { if (m !== menu) m.open = false; }); }));
+document.addEventListener('click', e => menus.forEach(m => { if (m.open && !m.contains(e.target)) m.open = false; }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') menus.forEach(m => { if (m.open) { m.open = false; m.querySelector('summary').focus(); } }); });
