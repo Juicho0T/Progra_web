@@ -338,3 +338,48 @@ footer p,.footer-inner .brand,.footer-inner a{color:#fff}
 .hero.hero-stk .hero-display .hero-display-sub .w{color:inherit}
 footer .fineprint,footer p.fineprint{color:#d9d9d9}
 .auth-card .brand-mark.large span{color:#000}
+
+/* ---------- Suscripciones: logos de servicio y categorías ---------- */
+.svc-logo{display:inline-grid;place-items:center;flex-shrink:0;width:64px;height:64px;padding:11px;background:#fff;border:var(--borde);border-radius:18px;transform:rotate(-4deg);transition:transform 260ms var(--ease-pop)}
+.svc-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.svc-logo.is-text{font-family:var(--f-display);font-size:20px}
+.svc-logo.is-small{width:40px;height:40px;padding:7px;border-radius:12px;transform:none}
+.plan-card-top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.plan-brand{font-size:12px;font-weight:700;letter-spacing:.032em;text-transform:uppercase;border:var(--borde);border-radius:var(--r-pill);padding:5px 11px;background:#fff}
+.plan-card{display:flex;flex-direction:column;padding:24px}
+.plan-card h3{font-size:22px;line-height:1.15;margin-bottom:8px}
+.plan-card>p:not(.price){font-size:14.5px;color:#1a1a1a;flex:1}
+.plan-card .price{font-size:28px;margin:6px 0 16px}
+.plan-card .button{align-self:flex-start}
+@media (hover:hover) and (pointer:fine){.plan-card{transition:transform 260ms var(--ease-pop)}.plan-card:hover{transform:translateY(-4px) rotate(-.6deg)}.plan-card:hover .svc-logo{transform:rotate(6deg) scale(1.08)}}
+.plan-group{margin-top:40px}
+.plan-group-title{display:flex;align-items:center;gap:12px;font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:clamp(30px,3.6vw,48px);line-height:.9;margin-bottom:20px}
+.plan-group-title span{font-family:var(--f-text);font-size:12px;font-weight:700;letter-spacing:.032em;border:var(--borde);border-radius:var(--r-pill);padding:5px 10px;background:var(--sol)}
+.plan-grid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.cat-filter{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.cat-filter a{font-size:13px;font-weight:700;letter-spacing:.032em;text-transform:uppercase;border:var(--borde);border-radius:var(--r-pill);padding:10px 16px;background:#fff;color:#000;transition:background-color 160ms var(--ease-out),transform 200ms var(--ease-pop)}
+.cat-filter a:hover{background:var(--sol)}
+.cat-filter a[aria-current]{background:#000;color:#fff}
+.cat-filter a:active{transform:scale(.96)}
+.plan-cell{display:flex;align-items:center;gap:12px}
+.plan-review .plan-card-top{margin-bottom:22px}
+/* Fondo suave por servicio (los logos conservan su color oficial) */
+.plan-card.svc-xbox,.plan-review.svc-xbox{background:#d8f5dd}
+.plan-card.svc-playstation,.plan-review.svc-playstation{background:#dceeff}
+.plan-card.svc-nintendo,.plan-review.svc-nintendo{background:#ffe0dc}
+.plan-card.svc-ea,.plan-review.svc-ea{background:#ffd8c9}
+.plan-card.svc-ubisoft,.plan-review.svc-ubisoft{background:#e9ccff}
+.plan-card.svc-discord,.plan-review.svc-discord{background:#e3e5ff}
+.plan-card.svc-spotify,.plan-review.svc-spotify{background:#d6f8e3}
+.plan-card.svc-applemusic,.plan-review.svc-applemusic{background:#ffe0e5}
+.plan-card.svc-deezer,.plan-review.svc-deezer{background:#efdcff}
+.plan-card.svc-youtube,.plan-review.svc-youtube{background:#ffe0e0}
+.plan-card.svc-netflix,.plan-review.svc-netflix{background:#ffe0e2}
+.plan-card.svc-disneyplus,.plan-review.svc-disneyplus{background:#dde6ff}
+.plan-card.svc-primevideo,.plan-review.svc-primevideo{background:#dceeff}
+.plan-card.svc-max,.plan-review.svc-max{background:#e9e9e9}
+.plan-card.svc-crunchyroll,.plan-review.svc-crunchyroll{background:#ffe6d4}
+.plan-card.svc-microsoft365,.plan-review.svc-microsoft365{background:#ffe8d6}
+.plan-card.svc-duolingo,.plan-review.svc-duolingo{background:#e4f8d0}
+.plan-card.svc-otro,.plan-review.svc-otro{background:#fff}
+.plan-card .price{font-size:clamp(22px,1.9vw,28px);white-space:nowrap}

@@ -106,7 +106,7 @@ function chat_bienvenida(string $bot, ?array $u): array {
     return chat_resp('Hola. ¿En qué te puedo ayudar?', 'Puedo describirte cualquier juego del catálogo, recomendarte uno, mostrarte los planes de Xbox y PlayStation u orientarte si tu consola tiene una falla.')
         + ['sugerencias' => $u && $u['rol'] === 'cliente'
             ? ['¿Cómo va mi reparación?', 'Recomiéndame un juego', 'Planes disponibles']
-            : ['¿Qué juegos tienen?', 'Recomiéndame un juego', 'Mi consola no enciende']];
+            : ['¿Qué juegos tienen?', 'Suscripciones de música', 'Mi consola no enciende']];
 }
 
 function chat_cliente(string $mensaje, ?array $u): array {
@@ -142,7 +142,7 @@ function chat_cliente(string $mensaje, ?array $u): array {
     }
 
     // 5. Suscripciones.
-    if (chat_tiene($n, ['suscrip','plan','game pass','gamepass','plus','online','multijugador','membresia','xbox live'])) return ['intencion' => 'planes'] + chat_planes($n);
+    if (chat_tiene($n, ['suscrip','plan','game pass','gamepass','plus','online','multijugador','membresia','xbox live']) || chat_servicios_mencionados($n) || (chat_categoria_plan($n) && !chat_tiene($n, ['juego','consola','repar']))) return ['intencion' => 'planes'] + chat_planes($n);
 
     // 6. Vender un juego usado.
     if (chat_tiene($n, ['vender','vendo','ofrecer','cambiar mi','intercambi','compran','me compran','trade'])) return ['intencion' => 'vender'] + chat_resp('Puedes ofrecer al taller los juegos que ya terminaste.', 'Describe el juego y su estado (y si quieres, sube una foto). El taller te envía una valoración y tú decides si la aceptas. Al recibir e inspeccionar el juego registramos el pago (simulado en esta demostración).')
@@ -170,7 +170,7 @@ function chat_cliente(string $mensaje, ?array $u): array {
 }
 
 function chat_ayuda_cliente(?array $u): array {
-    $lista = ['Describir un juego: “Háblame de Halo Infinite”.', 'Filtrar el catálogo: “Juegos de Switch de menos de $800”.', 'Recomendarte algo: “Recomiéndame un juego de carreras”.', 'Planes: “¿Qué planes de Xbox tienen?”.', 'Fallas: “Mi consola no lee discos”.'];
+    $lista = ['Describir un juego: “Háblame de Halo Infinite”.', 'Filtrar el catálogo: “Juegos de Switch de menos de $800”.', 'Recomendarte algo: “Recomiéndame un juego de carreras”.', 'Suscripciones: “¿Tienen Spotify?”, “Planes de series” o “Microsoft 365”.', 'Fallas: “Mi consola no lee discos”.'];
     if ($u && $u['rol'] === 'cliente') { $lista[] = 'Tu actividad: “¿Cómo va mi reparación?” o “RF-00001”.'; $lista[] = 'Tus compras: “Mis pedidos”.'; }
     return chat_resp('Esto es lo que puedo hacer por ti:') + ['lista' => $lista, 'sugerencias' => ['Recomiéndame un juego', '¿Qué juegos tienen?', 'Planes de Xbox']];
 }
@@ -270,18 +270,56 @@ function chat_recomendar(string $n): array {
     return $resp;
 }
 
-function chat_planes(string $n): array {
-    $plat = chat_plataforma($n);
-    $sql = 'SELECT * FROM rf_plans WHERE disponible=1'; $params = [];
-    if ($plat && $plat[0] !== 'Nintendo Switch') { $sql .= ' AND plataforma=?'; $params[] = $plat[0]; }
-    $planes = filas($sql.' ORDER BY plataforma, precio', $params);
-    if ($plat && $plat[0] === 'Nintendo Switch') return chat_resp('Por ahora solo manejamos planes de Xbox y PlayStation.') + ['sugerencias' => ['Planes de Xbox', 'Planes de PlayStation']];
-    if (!$planes) return chat_resp('En este momento no hay planes disponibles.');
-    return chat_resp('Estos son los planes disponibles'.($plat ? ' para '.$plat[0] : '').'. Son de demostración: la entrega es simulada y no activa un servicio real.') + [
-        'tabla' => ['columnas' => ['Plataforma', 'Plan', 'Duración', 'Precio'], 'filas' => array_map(fn($p) => [$p['plataforma'], $p['nombre'], $p['duracion'], dinero($p['precio'])], $planes)],
-        'enlaces' => [['Ver suscripciones', ruta('suscripciones')]],
-        'sugerencias' => $plat ? ['Planes de '.($plat[0] === 'Xbox' ? 'PlayStation' : 'Xbox'), '¿Cómo se entrega?'] : ['Planes de Xbox', 'Planes de PlayStation'],
+/** Servicios de suscripción mencionados en el texto. Las consolas solo cuentan si además se habla de un plan. */
+function chat_servicios_mencionados(string $n): array {
+    $alias = [
+        'Xbox' => ['xbox', 'game pass', 'gamepass'], 'PlayStation' => ['playstation', 'ps plus', 'psn', 'ps5', 'ps4'], 'Nintendo' => ['nintendo', 'switch online'],
+        'EA Play' => ['ea play'], 'Ubisoft+' => ['ubisoft'], 'Discord' => ['discord', 'nitro'],
+        'Spotify' => ['spotify'], 'Apple Music' => ['apple music'], 'Deezer' => ['deezer'],
+        'YouTube' => ['youtube'], 'Netflix' => ['netflix'], 'Disney+' => ['disney'], 'Prime Video' => ['prime video', 'amazon prime', 'prime'],
+        'Max' => ['hbo', 'max'], 'Crunchyroll' => ['crunchyroll', 'anime'],
+        'Microsoft 365' => ['office', 'microsoft 365', 'microsoft', 'word', 'excel', 'powerpoint', 'outlook'], 'Duolingo' => ['duolingo', 'idiomas', 'ingles'],
     ];
+    $consolas = ['Xbox', 'PlayStation', 'Nintendo'];
+    $hablaDePlan = chat_tiene($n, ['suscrip', 'plan', 'pass', 'plus', 'online', 'membresia', 'mensualidad']);
+    $encontrados = [];
+    foreach ($alias as $servicio => $palabras) {
+        if (in_array($servicio, $consolas, true) && !$hablaDePlan && !($servicio === 'Xbox' && chat_tiene($n, ['game pass', 'gamepass']))) continue;
+        foreach ($palabras as $w) if (preg_match('/(?:^|\s)'.preg_quote($w, '/').'(?:\s|$|[.,!?])/', $n)) { $encontrados[] = $servicio; break; }
+    }
+    return array_values(array_unique($encontrados));
+}
+
+/** Categoría de suscripción pedida en el texto ("música", "series", "estudiar"...). */
+function chat_categoria_plan(string $n): ?string {
+    if (chat_tiene($n, ['musica', 'canciones', 'escuchar', 'podcast'])) return 'Música';
+    if (chat_tiene($n, ['series', 'peliculas', 'pelis', 'streaming', 'ver tele'])) return 'Video y series';
+    if (chat_tiene($n, ['productividad', 'estudi', 'escuela', 'tarea', 'trabajo', 'oficina'])) return 'Productividad y estudio';
+    if (chat_tiene($n, ['suscripciones de juegos', 'jugar en linea', 'juego en linea'])) return 'Videojuegos';
+    return null;
+}
+
+function chat_planes(string $n): array {
+    $servicios = chat_servicios_mencionados($n);
+    $categoria = $servicios ? null : chat_categoria_plan($n);
+    $planes = filas('SELECT * FROM rf_plans WHERE disponible=1 ORDER BY plataforma, precio');
+    if ($servicios) $planes = array_values(array_filter($planes, fn($p) => in_array($p['plataforma'], $servicios, true)));
+    elseif ($categoria) $planes = array_values(array_filter($planes, fn($p) => servicio_info($p['plataforma'])['cat'] === $categoria));
+    $tema = $servicios ? implode(' y ', $servicios) : ($categoria ? mb_strtolower($categoria) : '');
+    if (!$planes) {
+        return chat_resp($tema ? "Por ahora no tenemos planes de $tema." : 'En este momento no hay planes disponibles.', 'Puedes ver todo el catálogo de suscripciones: videojuegos, música, series y productividad.')
+            + ['enlaces' => [['Ver suscripciones', ruta('suscripciones')]], 'sugerencias' => ['Planes de música', 'Planes de series', 'Microsoft 365']];
+    }
+    $cats = array_count_values(array_map(fn($p) => servicio_info($p['plataforma'])['cat'], $planes));
+    $intro = $tema ? "Estos son los planes de $tema:" : 'Tenemos '.count($planes).' planes en '.count($cats).' categorías: '.implode(', ', array_map('mb_strtolower', array_keys($cats))).'.';
+    $resp = chat_resp($intro, 'Son de demostración: la entrega es simulada y no activa una cuenta real.') + [
+        'tabla' => ['columnas' => ['Servicio', 'Plan', 'Duración', 'Precio'], 'filas' => array_map(fn($p) => [$p['plataforma'], $p['nombre'], $p['duracion'], dinero($p['precio'])], array_slice($planes, 0, 12))],
+        'enlaces' => [['Ver suscripciones', ruta('suscripciones', $categoria ? ['cat' => $categoria] : ($servicios ? ['cat' => servicio_info($servicios[0])['cat']] : []))]],
+        'sugerencias' => $tema ? ['Planes de música', 'Planes de series', '¿Cómo se entrega?'] : ['Spotify', 'Microsoft 365', 'Game Pass'],
+    ];
+    if (count($planes) > 12) $resp['texto'][] = 'Te muestro 12; el resto está en la página de suscripciones.';
+    if (count($planes) === 1) $resp['texto'][0] = $planes[0]['nombre'].' ('.$planes[0]['duracion'].'): '.dinero($planes[0]['precio']).'. '.preg_replace('/ Plan de demostración.*$/u', '', $planes[0]['descripcion']);
+    return $resp;
 }
 
 function chat_servicios(): array {

@@ -30,7 +30,7 @@ Los dos asistentes admiten [IA local opcional con Ollama](retrofix/README.md#ia-
 - Registro, inicio de sesión y perfiles con roles de cliente, especialista y administrador.
 - Solicitudes de reparación, cotizaciones versionadas, autorización, citas, asignación y bitácora técnica.
 - Bolsa, pedidos, inventario y compra de juegos usados a clientes.
-- Planes de suscripción Xbox y PlayStation con entrega de demostración.
+- Suscripciones de videojuegos, música, series y productividad (Game Pass, PlayStation Plus, Spotify, Netflix, Disney+, Microsoft 365 y más) con sus logotipos y entrega de demostración.
 - Pagos simulados, comprobantes internos, reportes y registro de actividad.
 - **Asistente para clientes (Rifi):** describe videojuegos, recomienda, muestra planes, orienta sobre fallas y consulta el estado de reparaciones y pedidos.
 - **Asistente para empleados:** estadísticas de ventas (ingresos, más vendidos, ventas por día, comparación mensual, inventario bajo) y cola de trabajo de especialistas.

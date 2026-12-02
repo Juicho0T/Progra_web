@@ -4,6 +4,8 @@ if (PHP_SAPI!=='cli') {http_response_code(404);exit;}
 require __DIR__.'/bootstrap.php';
 db()->exec(file_get_contents(__DIR__.'/schema.sql'));
 db()->exec("ALTER TABLE rf_subscriptions ALTER COLUMN estado SET DEFAULT 'confirmada'");
+// Catálogo v2: la plataforma de un plan ya no se limita a Xbox o PlayStation.
+db()->exec("ALTER TABLE rf_plans MODIFY plataforma VARCHAR(40) NOT NULL");
 db()->exec("UPDATE rf_subscriptions SET estado='confirmada' WHERE estado='confirmado'");
 $createdAccounts=[];
 db()->beginTransaction();
@@ -47,6 +49,14 @@ try {
     foreach($games as $g) consulta('INSERT INTO rf_products(sku,titulo,plataforma,condicion,precio,stock,arte,descripcion) VALUES(?,?,?,?,?,?,?,?)',$g);
     foreach([['Xbox','Acceso multijugador · demo','1 mes',14900],['Xbox','Catálogo ampliado · demo','3 meses',39900],['PlayStation','Juego online · demo','1 mes',17900],['PlayStation','Catálogo de juegos · demo','3 meses',49900]] as $p) consulta('INSERT INTO rf_plans(plataforma,nombre,duracion,precio,region,descripcion) VALUES(?,?,?,?,?,?)',[$p[0],$p[1],$p[2],$p[3],'México','Producto académico configurable. Entrega simulada; no activa un servicio real.']);
     consulta("INSERT INTO rf_meta VALUES('catalogo_demo','1')");
+ }
+ if (!fila("SELECT * FROM rf_meta WHERE clave='catalogo_suscripciones_v2'")) {
+    foreach(require __DIR__.'/catalogo_suscripciones.php' as [$plat,$nombre,$duracion,$precio,$desc]) {
+        if (!fila('SELECT id FROM rf_plans WHERE plataforma=? AND nombre=?',[$plat,$nombre])) consulta('INSERT INTO rf_plans(plataforma,nombre,duracion,region,precio,descripcion) VALUES(?,?,?,?,?,?)',[$plat,$nombre,$duracion,'México',$precio,$desc]);
+    }
+    // Los planes genéricos del catálogo inicial quedan ocultos (no se borran: pueden tener solicitudes).
+    consulta("UPDATE rf_plans SET disponible=0 WHERE nombre LIKE '%· demo'");
+    consulta("INSERT INTO rf_meta VALUES('catalogo_suscripciones_v2','1')");
  }
  db()->commit();echo "Instalación lista. Tablas anteriores conservadas; importación y catálogo idempotentes.\n";
  foreach($createdAccounts as [$email,$password]) echo "Cuenta nueva: $email | Contraseña: $password\n";

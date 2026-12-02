@@ -49,6 +49,31 @@ function foto_subir(): ?string {
     $dir=__DIR__.'/../storage/uploads';if (!is_dir($dir)) mkdir($dir,0775,true);
     $name=bin2hex(random_bytes(24)).'.'.$ext;exigir(move_uploaded_file($f['tmp_name'],$dir.'/'.$name),'No fue posible guardar la imagen.');return $name;
 }
+/** Servicios de suscripción que vende la tienda: nombre (se guarda en rf_plans.plataforma), categoría y logo (assets/images/logos/<logo>.svg; su color de fondo está en pegatinas.css como .svc-<logo>). */
+function servicios_suscripcion(): array {
+    return [
+        'Xbox'=>['cat'=>'Videojuegos','logo'=>'xbox'],
+        'PlayStation'=>['cat'=>'Videojuegos','logo'=>'playstation'],
+        'Nintendo'=>['cat'=>'Videojuegos','logo'=>'nintendo'],
+        'EA Play'=>['cat'=>'Videojuegos','logo'=>'ea'],
+        'Ubisoft+'=>['cat'=>'Videojuegos','logo'=>'ubisoft'],
+        'Discord'=>['cat'=>'Videojuegos','logo'=>'discord'],
+        'Spotify'=>['cat'=>'Música','logo'=>'spotify'],
+        'Apple Music'=>['cat'=>'Música','logo'=>'applemusic'],
+        'Deezer'=>['cat'=>'Música','logo'=>'deezer'],
+        'YouTube'=>['cat'=>'Video y series','logo'=>'youtube'],
+        'Netflix'=>['cat'=>'Video y series','logo'=>'netflix'],
+        'Disney+'=>['cat'=>'Video y series','logo'=>'disneyplus'],
+        'Prime Video'=>['cat'=>'Video y series','logo'=>'primevideo'],
+        'Max'=>['cat'=>'Video y series','logo'=>'max'],
+        'Crunchyroll'=>['cat'=>'Video y series','logo'=>'crunchyroll'],
+        'Microsoft 365'=>['cat'=>'Productividad y estudio','logo'=>'microsoft365'],
+        'Duolingo'=>['cat'=>'Productividad y estudio','logo'=>'duolingo'],
+    ];
+}
+function servicio_info(string $plataforma): array { return servicios_suscripcion()[$plataforma]??['cat'=>'Otros','logo'=>'']; }
+function servicio_logo(string $plataforma): ?string { $l=servicio_info($plataforma)['logo'];return $l!==''&&is_file(__DIR__.'/../assets/images/logos/'.$l.'.svg')?'assets/images/logos/'.$l.'.svg':null; }
+
 /** Guarda la portada de un videojuego como assets/images/juegos/<SKU>.jpg. La imagen se vuelve a codificar (sin metadatos). */
 function portada_guardar(string $sku): bool {
     $f=$_FILES['portada']??null;if (!$f || $f['error']===UPLOAD_ERR_NO_FILE) return false;

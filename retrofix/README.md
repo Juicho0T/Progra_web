@@ -66,6 +66,37 @@ Oferta → valoración del administrador → aceptación del cliente → recepci
 
 Selección → revisión de plataforma, duración, región e importe → solicitud → pago de prueba → entrega de referencia DEMO. Puede solicitarse renovación de una entrega anterior. Las condiciones confirmadas no cambian con el catálogo. Las fechas de vigencia se capturan expresamente; si no se conocen, quedan sin verificar.
 
+## Suscripciones y logotipos
+
+La tienda ofrece planes de demostración de videojuegos (Xbox Game Pass, PlayStation Plus, Nintendo Switch Online, EA Play, Ubisoft+, Discord Nitro), música (Spotify, Apple Music, Deezer), video y series (Netflix, Disney+, Prime Video, Max, YouTube Premium, Crunchyroll) y productividad y estudio (Microsoft 365 con Office, Duolingo). La página **Suscripciones** los agrupa por categoría con filtros, y el asistente entiende preguntas como “¿tienen Spotify?”, “planes de series” o “¿venden Office?”.
+
+- La lista de servicios, su categoría y su logo están en `servicios_suscripcion()` (app/bootstrap.php). El catálogo de planes de ejemplo está en `app/catalogo_suscripciones.php`.
+- **Instalación existente (InfinityFree/phpMyAdmin):** importa `actualizacion-suscripciones.sql`. Amplía la columna de plataforma y agrega los planes sin duplicarlos; es seguro repetirlo. En local, `php app/install.php` hace lo mismo.
+- Los planes genéricos “· demo” del catálogo inicial quedan ocultos (no se borran, por si tienen solicitudes).
+- Precios ilustrativos: no son ofertas oficiales ni activan cuentas reales.
+
+Los logotipos son marcas registradas de sus titulares y se muestran solo para identificar cada servicio en este proyecto académico. Se guardan como SVG locales en `assets/images/logos/`:
+
+| Servicio | Archivo | Origen |
+| --- | --- | --- |
+| Spotify | `spotify.svg` | Simple Icons 16.39.0 (CC0-1.0) |
+| PlayStation | `playstation.svg` | Simple Icons 16.39.0 (CC0-1.0) |
+| Netflix | `netflix.svg` | Simple Icons 16.39.0 (CC0-1.0) |
+| YouTube | `youtube.svg` | Simple Icons 16.39.0 (CC0-1.0) |
+| Crunchyroll | `crunchyroll.svg` | Simple Icons 16.39.0 (CC0-1.0) |
+| Discord | `discord.svg` | Simple Icons 16.39.0 (CC0-1.0) |
+| Apple Music | `applemusic.svg` | Simple Icons 16.39.0 (CC0-1.0) |
+| Max | `max.svg` | Simple Icons 16.39.0 (CC0-1.0) |
+| EA | `ea.svg` | Simple Icons 16.39.0 (CC0-1.0) |
+| Ubisoft | `ubisoft.svg` | Simple Icons 16.39.0 (CC0-1.0) |
+| Deezer | `deezer.svg` | Simple Icons 16.39.0 (CC0-1.0) |
+| Duolingo | `duolingo.svg` | Simple Icons 16.39.0 (CC0-1.0) |
+| Xbox | `xbox.svg` | Wikimedia Commons (dominio público) |
+| Nintendo Switch | `nintendo.svg` | Wikimedia Commons (dominio público) |
+| Prime Video | `primevideo.svg` | Wikimedia Commons (dominio público) |
+| Disney+ | `disneyplus.svg` | Wikimedia Commons (dominio público) |
+| Microsoft 365 | `microsoft365.svg` | Wikimedia Commons (dominio público) |
+
 ## Portadas de videojuegos
 
 Cada juego muestra la imagen `assets/images/juegos/<SKU>.jpg` (también `.png` o `.webp`) si existe; si no, se dibuja una composición editorial. El administrador puede subir, reemplazar o quitar la portada desde **Inventario → Editar**. La imagen se valida como JPG, PNG o WebP de hasta 3 MB, se vuelve a codificar a 720 px como máximo (sin metadatos) y se guarda con el SKU como nombre. Al publicar en el hosting, sube también la carpeta `assets/images/juegos` y asegúrate de que tenga permisos de escritura si se van a subir portadas desde el panel.

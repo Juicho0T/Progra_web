@@ -75,3 +75,10 @@ function cinta(string $clase=''): string {
  $d='M-60 330 C 160 120, 360 120, 520 300 S 880 520, 1040 300 S 1360 80, 1520 260';
  return '<svg class="cinta '.e($clase).'" viewBox="0 0 1460 520" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="cinta-sombra" d="'.$d.'" pathLength="1"/><path class="cinta-cuerpo" d="'.$d.'" pathLength="1"/><path class="cinta-brillo" d="'.$d.'" pathLength="1"/></svg>';
 }
+
+/** Logo de un servicio de suscripción dentro de un sticker blanco con contorno. */
+function logo_servicio(string $plataforma,string $clase=''): string {
+ $src=servicio_logo($plataforma);
+ if(!$src)return '<span class="svc-logo is-text '.e($clase).'">'.e(mb_strtoupper(mb_substr($plataforma,0,2))).'</span>';
+ return '<span class="svc-logo '.e($clase).'"><img src="'.e($src).'" alt="Logo de '.e($plataforma).'" width="40" height="40" loading="lazy" decoding="async"></span>';
+}
